@@ -47,6 +47,9 @@ git clone --depth 1 https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite comf
 # Bjornulf custom nodes
 # git clone --depth 1 https://github.com/Bjornulf/ComfyUI_Bjornulf_CustomNodes.git bjornulf_custom_nodes
 
+# Image metadata
+git clone --depth 1 https://github.com/Brekel/ComfyUI-Brekel
+
 ########## Dependencies ##########
 
 ### basic requirements
