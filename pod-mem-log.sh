@@ -27,5 +27,5 @@ while true; do
   fi
 
   echo "${ts},${mem_cur},${mem_max},${rss_kb},${gpu_mem},${gpu_util}" >> "$OUT"
-  sleep 5
+  sleep 1
 done
