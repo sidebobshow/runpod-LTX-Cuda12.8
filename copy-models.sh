@@ -41,10 +41,10 @@ echo "############## Main Model Transfer Complete ##############"
 echo "# Starting lora transfer in background"
 
 # lora in background
-if [ -d "$SRC/lora" ]; then
+if [ -d "$SRC/loras" ]; then
   (
     rsync -a --info=name2 --ignore-existing \
-      "$SRC/lora/" "$DST/lora/" \
+      "$SRC/loras/" "$DST/loras/" \
       | sed -u 's/^/####### [model-sync] Copying lora : /'
     if [ $? -eq 0 ]; then
       echo "############### Lora Copy Complete ###############"
