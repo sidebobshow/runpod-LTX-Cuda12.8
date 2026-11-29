@@ -5,7 +5,10 @@ set -euo pipefail
 LIST_FILE="${1:-/workspace/runpod-slim/lora-list.txt}"
 DEST_DIR="${2:-/opt/runpod-slim/ComfyUI/models/loras}"
 
-[[ -f "$LIST_FILE" ]] || { echo "[lora-dl] List file not found: $LIST_FILE" >&2; exit 1; }
+if [[ ! -f "$LIST_FILE" ]]; then
+  echo "[lora-dl] List file not found: $LIST_FILE (nothing to download, exiting)"
+  exit 0
+fi
 
 mkdir -p "$DEST_DIR"
 
