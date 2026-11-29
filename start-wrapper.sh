@@ -67,11 +67,12 @@ echo "############### Model Copy (core types) Complete ###############"
 echo "# diffusion_models, unet, text_encoders, vae copied in foreground"
 echo "# lora copy (if any) running in background"
 
-# Start memory logger
-/usr/local/bin/pod-mem-log.sh &
-
 # Create comfyui destination folder
 mkdir -p /opt/runpod-slim
 
 # Continue with the original Runpod ComfyUI startup
 exec /start.sh.base "$@"
+
+# Start memory logger
+/usr/local/bin/pod-mem-log.sh &
+
