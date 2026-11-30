@@ -10,6 +10,9 @@ set -Eeuo pipefail
 # Start memory logger
 /usr/local/bin/pod-mem-log.sh &
 
+# Start auto-stop watchdog in the background
+/usr/local/bin/auto-stop-mtime.sh &
+
 # Create comfyui destination folder
 mkdir -p /opt/runpod-slim
 
