@@ -59,6 +59,10 @@ run chmod +x /usr/local/bin/copy-models.sh
 COPY download-lora.sh /usr/local/bin/download-lora.sh
 run chmod +x /usr/local/bin/download-lora.sh
 
+# Auto stop
+COPY auto-stop-idle.sh /usr/local/bin/auto-stop-idle.sh
+run chmod +x /usr/local/bin/auto-stop-idle.sh
+
 ######## Custom Nodes #########
 
 # Build-time install of custom nodes via script
