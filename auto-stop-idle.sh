@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Auto-stop this pod if ComfyUI log has had no writes for 60 minutes.
+# If the log is missing or empty, do nothing (never stop).
+
+IDLE_MINS=60
+CHECK_EVERY_SECS=60
+LOG="/tmp/comfyui.log"
+
+: "${RUNPOD_POD_ID:?RUNPOD_POD_ID is not set}"
+: "${RUNPOD_AUTO_STOP_API_KEY:?RUNPOD_AUTO_STOP_API_KEY is not set}"
+
+idle_secs=$(( IDLE_MINS * 60 ))
+
+while true; do
+  # If log missing or empty, do NOT stop the pod.
+  if [[ ! -s "$LOG" ]]; then
+    sleep "$CHECK_EVERY_SECS"
+    continue
+  fi
+
+  # Seconds since log was last modified
+  last_mod="$(stat -c %Y "$LOG")"
+  now="$(date +%s)"
+  idle_for=$(( now - last_mod ))
+
+  if (( idle_for >= idle_secs )); then
+    echo "[auto-stop] LOG idle for ${idle_for}s (>= ${idle_secs}s). Stopping pod ${RUNPOD_POD_ID}."
+    curl -sS -X POST \
+      -H "Authorization: Bearer $RUNPOD_AUTO_STOP_API_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{"action":"stop"}' \
+      "https://api.runpod.io/v2/pods/${RUNPOD_POD_ID}/action" >/dev/null
+    exit 0
+  fi
+
+  sleep "$CHECK_EVERY_SECS"
+done
