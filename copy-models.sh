@@ -14,36 +14,35 @@ mkdir -p "$DST/vae"
 mkdir -p "$DST/lora"
 
 if [ -d "$SRC/diffusion_models" ]; then
-  rsync -a --info=name2 --ignore-existing \
+  rsync -ah --info=progress --ignore-existing \
     "$SRC/diffusion_models/" "$DST/diffusion_models/" \
     | sed -u 's/^/####### [model-sync] Copying diffusion_models : /'
 fi
 
 if [ -d "$SRC/unet" ]; then
-  rsync -a --info=name2 --ignore-existing \
+  rsync -ah --info=progress --ignore-existing \
     "$SRC/unet/" "$DST/unet/" \
     | sed -u 's/^/####### [model-sync] Copying unet : /'
 fi
 
 if [ -d "$SRC/text_encoders" ]; then
-  rsync -a --info=name2 --ignore-existing \
+  rsync -ah --info=progress --ignore-existing \
     "$SRC/text_encoders/" "$DST/text_encoders/" \
     | sed -u 's/^/####### [model-sync] Copying text_encoders : /'
 fi
 
 if [ -d "$SRC/vae" ]; then
-  rsync -a --info=name2 --ignore-existing \
+  rsync -ah --info=progress --ignore-existing \
     "$SRC/vae/" "$DST/vae/" \
     | sed -u 's/^/####### [model-sync] Copying vae : /'
 fi
 
 echo "############## Main Model Transfer Complete ##############"
-echo "# Starting lora transfer in background"
 
-# lora in background
+# lora in background - moved to loras.bak to prevent copy for now
 if [ -d "$SRC/loras" ]; then
   (
-    rsync -a --info=name2 --ignore-existing \
+    rsync -ah --info=progress --ignore-existing \
       "$SRC/loras/" "$DST/loras/" \
       | sed -u 's/^/####### [model-sync] Copying lora : /'
     if [ $? -eq 0 ]; then
