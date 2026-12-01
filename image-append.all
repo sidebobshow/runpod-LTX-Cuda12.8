@@ -55,6 +55,10 @@ run chmod +x /usr/local/bin/pod-mem-log.sh
 COPY copy-models.sh /usr/local/bin/copy-models.sh
 run chmod +x /usr/local/bin/copy-models.sh
 
+# Download models
+COPY download-models.sh /usr/local/bin/download-models.sh
+run chmod +x /usr/local/bin/download-models.sh
+
 # Download lora
 COPY download-lora.sh /usr/local/bin/download-lora.sh
 run chmod +x /usr/local/bin/download-lora.sh
