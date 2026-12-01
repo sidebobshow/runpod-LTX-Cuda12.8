@@ -61,7 +61,7 @@ def download_one(repo_id, repo_path, local_path):
     if hf_token:
         headers = ["-H", f"Authorization: Bearer {hf_token}"]
 
-    cmd = ["curl", "-fL", "-C", "-", "-o", local_path] + headers + [url]
+    cmd = ["curl", "-fL", "-C", "-", "--silent", "--show-error", "-o", local_path] + headers + [url]
     try:
         subprocess.run(cmd, check=True)
     except subprocess.CalledProcessError as e:
