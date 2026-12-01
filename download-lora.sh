@@ -19,7 +19,7 @@ fi
 echo "[lora-dl] Using list: $LIST_FILE"
 echo "[lora-dl] Destination: $DEST_DIR"
 
-python3 - "$LIST_FILE" "$DEST_DIR" <<'PY'
+if python3 - "$LIST_FILE" "$DEST_DIR" <<'PY'
 import sys, os, shlex, subprocess
 from urllib.parse import quote
 
@@ -83,3 +83,9 @@ for repo_id, repo_path, local_name in iter_entries(list_file):
 
 print("[lora-dl] Done.")
 PY
+then
+   echo "###### Lora Download Successful #######"
+else
+   echo "###### Lora Download Complete - Errors identified ######"
+fi
+
