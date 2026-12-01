@@ -65,7 +65,7 @@ def download_one(repo_id, repo_path, dest_path):
     # Download to a temp file, then atomic rename, so partial downloads don't look "done"
     tmp_path = dest_path + ".part"
 
-    cmd = ["curl", "-fL", "-C", "-", "-o", tmp_path] + headers + [url]
+    cmd = ["curl", "-fL", "--progress-bar", "-C", "-", "-o", tmp_path] + headers + [url]
     try:
         subprocess.run(cmd, check=True)
         os.replace(tmp_path, dest_path)
