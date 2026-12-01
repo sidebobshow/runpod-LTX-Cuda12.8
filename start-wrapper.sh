@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# Download models
+/usr/local/bin/download-models.sh
+
 # Download lora
 /usr/local/bin/download-lora.sh &
 
 # Copy models
-/usr/local/bin/copy-models.sh
+#/usr/local/bin/copy-models.sh
 
 # Start memory logger
 /usr/local/bin/pod-mem-log.sh &
