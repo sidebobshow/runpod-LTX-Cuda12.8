@@ -93,24 +93,46 @@ def curl_download(url, headers, dest_path, tag):
     tmp_path = dest_path + ".part"
     t0 = time.time()
 
+    # Run curl quietly
     cmd = ["curl", "-fL", "-C", "-", "--silent", "--show-error",
            "--write-out", " done_http=%{http_code} bytes=%{size_download} time=%{time_total}s speed=%{speed_download}B/s\n",
            "-o", tmp_path] + headers + [url]
 
-    try:
-        subprocess.run(cmd, check=True)
-        os.replace(tmp_path, dest_path)
-    except subprocess.CalledProcessError as e:
-        print(f"[dl] ERROR: {tag}: {e}", file=sys.stderr)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    # Progress tick every 5s: print current downloaded size from the .part file
+    while True:
+        ret = p.poll()
+        if ret is not None:
+            break
         try:
-            os.remove(tmp_path)
+            cur = os.path.getsize(tmp_path)
+            print(f"[dl] progress: {os.path.basename(dest_path)} {fmt_bytes(cur)}/{fmt_bytes(size_bytes)}")
         except FileNotFoundError:
+            # curl may not have created the file yet
             pass
+        time.sleep(5)
+
+    out, err = p.communicate()
+    if out.strip():
+        # includes the --write-out line
+        print(out, end="")
+    if err.strip():
+        # should be empty unless curl errors
+        print(err, end="", file=sys.stderr)
+
+    if ret != 0:
+        print(f"[dl] ERROR: {tag}: curl exit={ret}", file=sys.stderr)
+        try: os.remove(tmp_path)
+        except FileNotFoundError: pass
         return False
+
+    os.replace(tmp_path, dest_path)
 
     dt = max(0.001, time.time() - t0)
     last_speed_bps = os.path.getsize(dest_path) / dt
     return True
+
 
 def iter_entries(path):
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
