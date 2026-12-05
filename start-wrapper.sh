@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-#### Download custom scripts ####
+############################# Download custom scripts ##############################
 # Downloads files from github scripts folder to /usr/local/bin and makes executable
 
 curl -fsSL -H 'User-Agent: runpod-startup' \
@@ -19,26 +19,21 @@ PY
 done || echo "[boot] WARNING: script sync failed; using baked scripts" >&2
 
 
-# Update model list if URL provided
+###################### Update model lists #########################
+# Gets model list location on github from template environment vars
 if [[ -n "${MODEL_LIST_URL:-}" ]]; then
   echo "[boot] Fetching model list from MODEL_LIST_URL"
   curl -fsSL "$MODEL_LIST_URL" -o /workspace/runpod-slim/model-list.txt
 fi
 
-# Update lora list if URL provided
 if [[ -n "${LORA_LIST_URL:-}" ]]; then
   echo "[boot] Fetching lora list from LORA_LIST_URL"
   curl -fsSL "$LORA_LIST_URL" -o /workspace/runpod-slim/lora-list.txt
 fi
 
-# Download models
+################## Download models as per list files ####################
 /usr/local/bin/download-assets.sh /workspace/runpod-slim/model-list.txt
-
-# Download lora
 /usr/local/bin/download-assets.sh /workspace/runpod-slim/lora-list.txt
-
-# Copy models
-#/usr/local/bin/copy-models.sh
 
 # Start memory logger
 /usr/local/bin/pod-mem-log.sh &
