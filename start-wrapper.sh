@@ -1,35 +1,19 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Download model lists
 mkdir -p /workspace/runpod-slim
 
-MODEL_LIST_URL="https://raw.githubusercontent.com/sidebobshow/runpod-LTX-Cuda12.8/main/model-list.txt"
-TMP="/workspace/runpod-slim/model-list.txt.tmp"
-DEST="/workspace/runpod-slim/model-list.txt"
-
-echo "[boot] Updating model-list.txt from GitHub..."
-if curl -fsSL "$MODEL_LIST_URL" -o "$TMP"; then
-  mv -f "$TMP" "$DEST"
-  echo "[boot] model-list.txt updated ($(wc -l < "$DEST") lines)"
-else
-  rm -f "$TMP" 2>/dev/null || true
-  echo "[boot] WARNING: could not fetch model-list.txt; using existing $DEST if present" >&2
+# Update model list if URL provided
+if [[ -n "${MODEL_LIST_URL:-}" ]]; then
+  echo "[boot] Fetching model list from MODEL_LIST_URL"
+  curl -fsSL "$MODEL_LIST_URL" -o /workspace/runpod-slim/model-list.txt
 fi
 
-MODEL_LIST_URL="https://raw.githubusercontent.com/sidebobshow/runpod-LTX-Cuda12.8/main/lora-list.txt"
-TMP="/workspace/runpod-slim/lora-list.txt.tmp"
-DEST="/workspace/runpod-slim/lora-list.txt"
-
-echo "[boot] Updating lora-list.txt from GitHub..."
-if curl -fsSL "$MODEL_LIST_URL" -o "$TMP"; then
-  mv -f "$TMP" "$DEST"
-  echo "[boot] lora-list.txt updated ($(wc -l < "$DEST") lines)"
-else
-  rm -f "$TMP" 2>/dev/null || true
-  echo "[boot] WARNING: could not fetch lora-list.txt; using existing $DEST if present" >&2
+# Update lora list if URL provided
+if [[ -n "${LORA_LIST_URL:-}" ]]; then
+  echo "[boot] Fetching lora list from LORA_LIST_URL"
+  curl -fsSL "$LORA_LIST_URL" -o /workspace/runpod-slim/lora-list.txt
 fi
-
 
 # Download models
 /usr/local/bin/download-assets.sh /workspace/runpod-slim/model-list.txt
