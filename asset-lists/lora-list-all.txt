@@ -1,9 +1,11 @@
-# repo_id                           path_in_repo                                                        local_name (optional - blank to keep original)
-hf cdkkkk/setup                        qwen21/vagina_qwen21_v2_000002750.safetensors                       Qwen21_vagina,safetensors
-hf cdkkkk/setup                        qwen21/qwen2_1-femaledVaginus-nsfw-v1_3-fine_L22-31.safetensors     Qwen21_femaledVaginus.safetensors
-hf ravmanxx/mixturesofloras            Qwen_2.1_NSFW_TheseAlpacas_V2.safetensors                           Qwen21_NSFW_TheseAlpacas.safetensors
-hf HuggingbaseHuggingbase/FlixTest     Qwen_PullBack_S_Edit/models/loras/qwen21_fullbody.safetensors       Qwen21_fullbody.safetensors
-hf Sentinel7/qwen-image                "954678/2140745/Flat Chest (Qwen).safetensors"                      Qwen21_flat_chest.safetensors
+# Hugging Face = hf, Civitai.red = cv
+# hf repo_id                         local_name                               subfolder  path_in_repo
+# cv name                            local_name                               subfolder  modelId fileId
+hf   cdkkkk/setup                    Qwen21_vagina,safetensors                loras      qwen21/vagina_qwen21_v2_000002750.safetensors                       
+hf   cdkkkk/setup                    Qwen21_femaledVaginus.safetensors        loras      qwen21/qwen2_1-femaledVaginus-nsfw-v1_3-fine_L22-31.safetensors     
+hf   ravmanxx/mixturesofloras        Qwen21_NSFW_TheseAlpacas.safetensors     loras      Qwen_2.1_NSFW_TheseAlpacas_V2.safetensors                           
+hf   HuggingbaseHuggingbase/FlixTest Qwen21_fullbody.safetensors              loras      Qwen_PullBack_S_Edit/models/loras/qwen21_fullbody.safetensors       
+hf   Sentinel7/qwen-image            Qwen21_flat_chest.safetensors            loras      "954678/2140745/Flat Chest (Qwen).safetensors"                      
 #hf Sentinel7/ltxv                      2668916/2996907/DaSiWa_LTX23_NSFW_Bodyphysics_Fluid_Motion_Enhancer_v01.safetensors LTX23_DaSiWa_Fluid_Motion.safetensors
 #hf Sentinel7/ltxv                      1811313/3082662/DR34ML4Y_LT3X_V3.safetensors                         LTX23_DR34ML4Y_V3.safetensors
 #hf Sentinel7/ltxv                      "lora/LTX-2.3 - Orgasm v4.safetensors"                               LTX23_Orgasm_v4.safetensors
