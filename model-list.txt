@@ -1,5 +1,7 @@
-# repo_id                                  path_in_repo                                                        subfolder   local_name(optional)
-sidebobshow/qwen-image-2.1                 qwen-image-2.1-Q8_0.gguf                                            diffusion_models
+# HF repo_id                               path_in_repo                                                        subfolder   local_name(optional)
+# civitai modelId fileId  subfolder        [local_name]
+3448331           3352479 diffusion_models qwen-image21-step90000-Q6_K.gguf
+#sidebobshow/qwen-image-2.1                 qwen-image-2.1-Q8_0.gguf                                            diffusion_models
 abenzerps/Qwen-Image-2.1-Turbo-Quantized   text_encoders/qwen3vl_8b_bf16.safetensors                           text_encoders
 abenzerps/Qwen-Image-2.1-Turbo-Quantized   vae/qwen_image_2.1_vae_bf16.safetensors                             vae
 #ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/diffusion_models/ltxv23_uncensored_v1.4_Q4_K_M.gguf           diffusion_models
