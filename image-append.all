@@ -32,7 +32,11 @@ RUN sed -i \
   '/FileContentsManager\.preferred_dir/d' \
   /start.sh.base
 
+# Fix default workflow?
 RUN rm -f /opt/comfyui-baked/default_workflow.json
+
+# Fix ls colours
+RUN printf '\n# Disable ls colors\nunalias ls 2>/dev/null || true\nalias ls="ls --color=never"\n' >> /root/.bashrc
 
 ######## Models Paths ########
 
