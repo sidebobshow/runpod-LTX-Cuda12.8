@@ -32,10 +32,10 @@ fi
 
 
 # Download models
-/usr/local/bin/download-models.sh
+/usr/local/bin/download-assets.sh /workspace/runpod-slim/model-list.txt
 
 # Download lora
-/usr/local/bin/download-lora.sh &
+/usr/local/bin/download-assets.sh /workspace/runpod-slim/lora-list.txt
 
 # Copy models
 #/usr/local/bin/copy-models.sh
