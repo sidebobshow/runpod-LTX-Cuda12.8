@@ -181,15 +181,15 @@ for parts, raw in iter_entries(list_file):
 
     elif src == "civitai":
         # civitai modelId fileId subfolder [local_name]
-        if len(parts) < 4:
-            print(f"[dl] Skipping Civitai line (need: civitai modelId fileId subfolder [name]): {raw!r}", file=sys.stderr)
+        if len(parts) < 5:
+            print(f"[dl] Skipping Civitai line (need: civitai modelId fileId local_name subfolder): {raw!r}", file=sys.stderr)
             ok = False
             continue
 
-        model_id = parts[1]
-        file_id  = parts[2]
-        subfolder = parts[3]
-        local_name = parts[4] if len(parts) >= 5 else f"{model_id}_{file_id}"
+        model_id   = parts[1]
+        file_id    = parts[2]
+        local_name = parts[3]
+        subfolder  = parts[4]
 
         url = f"https://civitai.red/api/download/models/{model_id}?fileId={file_id}"
         api_key = os.environ.get("CIVITAI_API_KEY")
