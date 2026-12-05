@@ -16,7 +16,7 @@ print("\n".join(urls))' \
 | while read -r url; do
     name="$(basename "$url")"
     echo "[boot] script: $name"
-    curl --retry 5 --retry-delay 2 --retry-connrefused --max-time 60 -fSL \
+    curl --retry 5 --retry-delay 2 --retry-connrefused --max-time 60 -fsSL \
       "$url" -o "/usr/local/bin/$name.tmp"
     mv -f "/usr/local/bin/$name.tmp" "/usr/local/bin/$name"
     chmod +x "/usr/local/bin/$name"
