@@ -1,12 +1,12 @@
 # Hugging Face = hf, Civitai.red = cv
 # hf repo_id                                   local_name                                      subfolder           path_in_repo
 # cv name                                      local_name                                      subfolder           modelId fileId
-cv Qwen-Image-2.1-Uncensored-Omni-Quantized    qwen-image21-step90000-Q6_K.gguf                diffusion_models    3448331 3352479
-#hf sidebobshow/qwen-image-2.1                 qwen-image-2.1-Q8_0.gguf                        diffusion_models    qwen-image-2.1-Q8_0.gguf
+#cv Qwen-Image-2.1-Uncensored-Omni-Quantized    qwen-image21-step90000-Q6_K.gguf                diffusion_models    3448331 3352479
+hf sidebobshow/qwen-image-2.1                 qwen-image-2.1-Q8_0.gguf                        diffusion_models    qwen-image-2.1-Q8_0.gguf
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen3vl_8b_bf16.safetensors                     text_encoders       text_encoders/qwen3vl_8b_bf16.safetensors
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen_image_2.1_vae_bf16.safetensors             vae                 vae/qwen_image_2.1_vae_bf16.safetensors
-#hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  ltxv23_uncensored_v1.4_Q4_K_M.gguf              diffusion_models    split/diffusion_models/ltxv23_uncensored_v1.4_Q4_K_M.gguf
-#hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  gemma-3-12b-it-ablit-norms-biproj-Q4_K_M.gguf   text_encoders       split/text_encoders/gemma-3-12b-it-ablit-norms-biproj-Q4_K_M.gguf   
-#hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  ltxv23_uncensored_v1.4_projections.safetensors  text_encoders       split/text_encoders/ltxv23_uncensored_v1.4_projections.safetensors
-#hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  ltxv23_uncensored_v1.4_audio_vae.safetensors    vae                 split/vae/ltxv23_uncensored_v1.4_audio_vae.safetensors
-#hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  ltxv23_uncensored_v1.4_video_vae.safetensors    vae                 split/vae/ltxv23_uncensored_v1.4_video_vae.safetensors
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  ltxv23_uncensored_v1.4_Q4_K_M.gguf              diffusion_models    split/diffusion_models/ltxv23_uncensored_v1.4_Q4_K_M.gguf
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  gemma-3-12b-it-ablit-norms-biproj-Q4_K_M.gguf   text_encoders       split/text_encoders/gemma-3-12b-it-ablit-norms-biproj-Q4_K_M.gguf   
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  ltxv23_uncensored_v1.4_projections.safetensors  text_encoders       split/text_encoders/ltxv23_uncensored_v1.4_projections.safetensors
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  ltxv23_uncensored_v1.4_audio_vae.safetensors    vae                 split/vae/ltxv23_uncensored_v1.4_audio_vae.safetensors
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  ltxv23_uncensored_v1.4_video_vae.safetensors    vae                 split/vae/ltxv23_uncensored_v1.4_video_vae.safetensors
