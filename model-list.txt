@@ -2,8 +2,8 @@
 sidebobshow/qwen-image-2.1                 qwen-image-2.1-Q8_0.gguf                                            diffusion_models
 abenzerps/Qwen-Image-2.1-Turbo-Quantized   text_encoders/qwen3vl_8b_bf16.safetensors                           text_encoders
 abenzerps/Qwen-Image-2.1-Turbo-Quantized   vae/qwen_image_2.1_vae_bf16.safetensors                             vae
-ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/diffusion_models/ltxv23_uncensored_v1.4_Q4_K_M.gguf           diffusion_models
-ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/text_encoders/gemma-3-12b-it-ablit-norms-biproj-Q4_K_M.gguf   text_encoders
-ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/text_encoders/ltxv23_uncensored_v1.4_projections.safetensors  text_encoders
-ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/vae/ltxv23_uncensored_v1.4_audio_vae.safetensors              vae
-ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/vae/ltxv23_uncensored_v1.4_video_vae.safetensors              vae
+#ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/diffusion_models/ltxv23_uncensored_v1.4_Q4_K_M.gguf           diffusion_models
+#ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/text_encoders/gemma-3-12b-it-ablit-norms-biproj-Q4_K_M.gguf   text_encoders
+#ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/text_encoders/ltxv23_uncensored_v1.4_projections.safetensors  text_encoders
+#ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/vae/ltxv23_uncensored_v1.4_audio_vae.safetensors              vae
+#ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8  split/vae/ltxv23_uncensored_v1.4_video_vae.safetensors              vae
