@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Download custom scripts
+#### Download custom scripts ####
+# Downloads files from github scripts folder to /usr/local/bin and makes executable
+
 curl -fsSL -H 'User-Agent: runpod-startup' \
   "https://api.github.com/repos/sidebobshow/runpod-LTX-Cuda12.8/contents/scripts?ref=main" || true | \
 python3 - <<'PY' 2>/dev/null \
