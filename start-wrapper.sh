@@ -25,14 +25,27 @@ done || echo "[boot] WARNING: script sync failed; using baked scripts" >&2
 mkdir -p /workspace/runpod-slim
 
 if [[ -n "${MODEL_LIST_URL:-}" ]]; then
-  echo "[boot] Fetching model list from MODEL_LIST_URL"
-  curl -fsSL "$MODEL_LIST_URL" -o /workspace/runpod-slim/model-list.txt
+  echo "[boot] Fetching model list:"
+  echo "[boot]   MODEL_LIST_URL=$MODEL_LIST_URL"
+  echo "[boot]   -> /workspace/runpod-slim/model-list.txt"
+  curl -fSL "$MODEL_LIST_URL" -o /workspace/runpod-slim/model-list.txt
+  echo "[boot] Model list fetched OK ($(wc -l < /workspace/runpod-slim/model-list.txt) lines)"
+else
+  echo "[boot] ERROR: MODEL_LIST_URL is empty/unset" >&2
+  exit 22
 fi
 
 if [[ -n "${LORA_LIST_URL:-}" ]]; then
-  echo "[boot] Fetching lora list from LORA_LIST_URL"
-  curl -fsSL "$LORA_LIST_URL" -o /workspace/runpod-slim/lora-list.txt
+  echo "[boot] Fetching lora list:"
+  echo "[boot]   LORA_LIST_URL=$LORA_LIST_URL"
+  echo "[boot]   -> /workspace/runpod-slim/lora-list.txt"
+  curl -fSL "$LORA_LIST_URL" -o /workspace/runpod-slim/lora-list.txt
+  echo "[boot] Lora list fetched OK ($(wc -l < /workspace/runpod-slim/lora-list.txt) lines)"
+else
+  echo "[boot] NOTE: LORA_LIST_URL is empty/unset" >&2
+  exit 22
 fi
+
 
 ################## Download models as per list files ####################
 /usr/local/bin/download-assets.sh /workspace/runpod-slim/model-list.txt
