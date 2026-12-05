@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-mkdir -p /workspace/runpod-slim
+# Download custom scripts
+curl -fsSL "https://api.github.com/repos/sidebobshow/runpod-LTX-Cuda12.8/contents/scripts?ref=main" \
+| python3 - <<'PY' \
+| while read -r url; do
+import json,sys
+for i in json.load(sys.stdin):
+  if i.get("type")=="file" and i["name"].endswith(".sh"):
+    print(i["download_url"])
+PY
+  f="/usr/local/bin/$(basename "$url")"
+  curl -fsSL "$url" -o "$f.tmp" && mv -f "$f.tmp" "$f" && chmod +x "$f" || rm -f "$f.tmp"
+done || echo "[boot] WARNING: script sync failed; using baked scripts" >&2
 
 # Update model list if URL provided
 if [[ -n "${MODEL_LIST_URL:-}" ]]; then
