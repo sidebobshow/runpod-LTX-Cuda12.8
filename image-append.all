@@ -60,12 +60,8 @@ COPY copy-models.sh /usr/local/bin/copy-models.sh
 run chmod +x /usr/local/bin/copy-models.sh
 
 # Download models
-COPY download-models.sh /usr/local/bin/download-models.sh
-run chmod +x /usr/local/bin/download-models.sh
-
-# Download lora
-COPY download-lora.sh /usr/local/bin/download-lora.sh
-run chmod +x /usr/local/bin/download-lora.sh
+COPY download-assets.sh /usr/local/bin/download-assets.sh
+run chmod +x /usr/local/bin/download-assets.sh
 
 # Auto stop
 COPY auto-stop-idle.sh /usr/local/bin/auto-stop-idle.sh
