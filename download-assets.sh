@@ -1,10 +1,37 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-LIST_FILE="${1:?usage: download-assets.sh /path/to/list.txt [models_root]}"
+# download-assets.sh
+#
+# Usage: download-assets.sh /path/to/list.txt [/opt/runpod-slim/ComfyUI/models]
+# Exits cleanly (0) if list file is missing, empty, or contains only comments/blank lines.
+# Supports per-line sources:
+#
+# Hugging Face:
+#   hf  owner/repo  "path/in/repo/file.safetensors"  subfolder  ["local_name(optional)"]
+# Civitai:
+#   civitai  modelId  fileId  subfolder  ["local_name(optional)"]
+#
+# Notes:
+# - HF auth uses HF_TOKEN if set (works for gated/private models).
+# - Civitai auth uses CIVITAI_API_KEY if set, sent as Authorization: Bearer ...
+# - Uses HEAD to estimate size (best-effort) + ETA using last observed speed.
+# - Downloads to .part then atomic rename.
+# - Skips files that already exist.
+
+LIST_FILE="${1:-/workspace/runpod-slim/model-list.txt}"
 MODELS_ROOT="${2:-/opt/runpod-slim/ComfyUI/models}"
 
-[[ -f "$LIST_FILE" ]] || { echo "[dl] List file not found: $LIST_FILE" >&2; exit 0; }
+if [[ ! -f "$LIST_FILE" ]]; then
+  echo "[dl] List file not found: $LIST_FILE (nothing to download, exiting)"
+  exit 0
+fi
+
+if [[ ! -s "$LIST_FILE" ]]; then
+  echo "[dl] List file empty: $LIST_FILE (nothing to download, exiting)"
+  exit 0
+fi
+
 mkdir -p "$MODELS_ROOT"
 
 echo "[dl] Using list: $LIST_FILE"
@@ -17,11 +44,13 @@ from urllib.parse import quote
 list_file = sys.argv[1]
 models_root = sys.argv[2]
 
-DEFAULT_EST_BPS = int(os.environ.get("DL_EST_BPS", "80000000"))
+DEFAULT_EST_BPS = int(os.environ.get("DL_EST_BPS", "80000000"))  # bytes/sec
 last_speed_bps = None
+seen = 0   # usable entries (non-comment, non-blank)
 
 def fmt_bytes(n):
-    if n is None: return "unknown"
+    if n is None:
+        return "unknown"
     n = float(n)
     for unit in ["B","KiB","MiB","GiB","TiB"]:
         if n < 1024 or unit == "TiB":
@@ -29,12 +58,15 @@ def fmt_bytes(n):
         n /= 1024
 
 def fmt_eta(seconds):
-    if seconds is None or seconds == math.inf: return "unknown"
+    if seconds is None or seconds == math.inf:
+        return "unknown"
     seconds = int(max(0, seconds))
     m, s = divmod(seconds, 60)
     h, m = divmod(m, 60)
-    if h: return f"{h}h{m:02d}m"
-    if m: return f"{m}m{s:02d}s"
+    if h:
+        return f"{h}h{m:02d}m"
+    if m:
+        return f"{m}m{s:02d}s"
     return f"{s}s"
 
 def head_content_length(url, headers):
@@ -72,8 +104,10 @@ def curl_download(url, headers, dest_path, tag):
         os.replace(tmp_path, dest_path)
     except subprocess.CalledProcessError as e:
         print(f"[dl] ERROR: {tag}: {e}", file=sys.stderr)
-        try: os.remove(tmp_path)
-        except FileNotFoundError: pass
+        try:
+            os.remove(tmp_path)
+        except FileNotFoundError:
+            pass
         return False
 
     dt = max(0.001, time.time() - t0)
@@ -86,6 +120,7 @@ def iter_entries(path):
             line = raw.strip()
             if not line or line.startswith("#"):
                 continue
+            # allow inline comments starting with ' #'
             hash_pos = line.find(" #")
             if hash_pos != -1:
                 line = line[:hash_pos].rstrip()
@@ -94,69 +129,4 @@ def iter_entries(path):
             try:
                 parts = shlex.split(line)
             except ValueError:
-                print(f"[dl] Skipping unparsable line: {raw!r}", file=sys.stderr)
-                continue
-            yield parts, raw
-
-ok = True
-os.makedirs(models_root, exist_ok=True)
-
-for parts, raw in iter_entries(list_file):
-    if len(parts) < 1:
-        continue
-    src = parts[0].lower()
-
-    if src == "hf":
-        if len(parts) < 4:
-            print(f"[dl] Skipping HF line (need: hf repo path subfolder [name]): {raw!r}", file=sys.stderr)
-            ok = False
-            continue
-        repo_id = parts[1]
-        repo_path = parts[2]
-        subfolder = parts[3]
-        local_name = parts[4] if len(parts) >= 5 else os.path.basename(repo_path)
-
-        url = f"https://huggingface.co/{repo_id}/resolve/main/{quote(repo_path)}"
-        hf_token = os.environ.get("HF_TOKEN")
-        headers = ["-H", f"Authorization: Bearer {hf_token}"] if hf_token else []
-        tag = f"hf {repo_id}:{repo_path}"
-
-    elif src == "civitai":
-        if len(parts) < 4:
-            print(f"[dl] Skipping Civitai line (need: civitai modelId fileId subfolder [name]): {raw!r}", file=sys.stderr)
-            ok = False
-            continue
-        model_id = parts[1]
-        file_id = parts[2]
-        subfolder = parts[3]
-        local_name = parts[4] if len(parts) >= 5 else f"{model_id}_{file_id}"
-
-        url = f"https://civitai.red/api/download/models/{model_id}?fileId={file_id}"
-        api_key = os.environ.get("CIVITAI_API_KEY")
-        headers = ["-H", f"X-API-Key: {api_key}"] if api_key else []
-        tag = f"civitai model={model_id} file={file_id}"
-
-    else:
-        print(f"[dl] Skipping line with unknown source '{src}': {raw!r}", file=sys.stderr)
-        ok = False
-        continue
-
-    target_dir = os.path.join(models_root, subfolder)
-    os.makedirs(target_dir, exist_ok=True)
-    out_path = os.path.join(target_dir, local_name)
-
-    if os.path.exists(out_path):
-        print(f"[dl] Exists, skipping: {out_path}")
-        continue
-
-    if not curl_download(url, headers, out_path, tag):
-        ok = False
-
-print("[dl] Done.")
-raise SystemExit(0 if ok else 1)
-PY
-then
-  echo "###### Download Successful #######"
-else
-  echo "###### Download Complete - Errors identified ######"
-fi
+                print(f"[dl] Skipping unparsable line: {raw!r}", file=sys
