@@ -5,19 +5,20 @@ set -Eeuo pipefail
 # Downloads files from github scripts folder to /usr/local/bin and makes executable
 
 curl -fsSL -H 'User-Agent: runpod-startup' \
-  "https://api.github.com/repos/sidebobshow/runpod-LTX-Cuda12.8/contents/scripts?ref=main" || true | \
-python3 - <<'PY' 2>/dev/null \
-| while read -r url; do
-import json,sys
-data=json.load(sys.stdin)
-for i in data:
-  if i.get("type")=="file" and i["name"].endswith(".sh"):
-    print(i["download_url"])
-PY
-  f="/usr/local/bin/$(basename "$url")"
-  curl -fsSL "$url" -o "$f.tmp" && mv -f "$f.tmp" "$f" && chmod +x "$f" || rm -f "$f.tmp"
-done || echo "[boot] WARNING: script sync failed; using baked scripts" >&2
-
+  "https://api.github.com/repos/sidebobshow/runpod-LTX-Cuda12.8/contents/scripts?ref=main" \
+    | python3 - <<'PY' 2>/dev/null | while read -r url; do
+      import json,sys
+      for i in json.load(sys.stdin):
+        if i.get("type")=="file" and i.get("name","").endswith(".sh") and i.get("download_url"):
+        print(i["download_url"])
+      PY
+      name="$(basename "$url")"
+      echo "[boot] script: $name"
+      curl -fsSL "$url" -o "/usr/local/bin/$name.tmp" \
+        && mv -f "/usr/local/bin/$name.tmp" "/usr/local/bin/$name" \
+        && chmod +x "/usr/local/bin/$name" \
+        || rm -f "/usr/local/bin/$name.tmp"
+     done || echo "[boot] WARNING: script sync failed; using baked scripts" >&2
 
 ###################### Update model lists #########################
 # Gets model list location on github from template environment vars
