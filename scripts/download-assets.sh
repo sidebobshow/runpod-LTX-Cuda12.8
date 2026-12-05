@@ -6,9 +6,9 @@ set -euo pipefail
 # Usage: download-assets.sh /path/to/list.txt [/opt/runpod-slim/ComfyUI/models]
 # Supports per-line sources:
 # Hugging Face:
-#   hf  owner/repo  "path/in/repo/file.safetensors"  subfolder  ["local_name(optional)"]
+#   hf  owner/repo  local_name local_subfolder  path_in_repo
 # Civitai:
-#   civitai  modelId  fileId  subfolder  ["local_name(optional)"]
+#   cv name local_name local_subfolder modelId  fileId  
 
 # Notes:
 # - HF auth uses HF_TOKEN if set (works for gated/private models).
@@ -164,32 +164,33 @@ for parts, raw in iter_entries(list_file):
     seen += 1
 
     if src == "hf":
-        if len(parts) < 4:
-            print(f"[dl] Skipping HF line (need: hf repo path subfolder [name]): {raw!r}", file=sys.stderr)
+        if len(parts) < 5:
+            print(f"[dl] Skipping HF line (need: hf repo local_name local_subfolder repo_path): {raw!r}", file=sys.stderr)
             ok = False
             continue
 
-        repo_id = parts[1]
-        repo_path = parts[2]
-        subfolder = parts[3]
-        local_name = parts[4] if len(parts) >= 5 else os.path.basename(repo_path)
+        repo_id    = parts[1]
+        local_name = parts[2] 
+        subfolder  = parts[3]
+        repo_path  = parts[4]        
 
         url = f"https://huggingface.co/{repo_id}/resolve/main/{quote(repo_path)}"
         hf_token = os.environ.get("HF_TOKEN")
         headers = ["-H", f"Authorization: Bearer {hf_token}"] if hf_token else []
         tag = f"hf {repo_id}:{repo_path}"
 
-    elif src == "civitai":
+    elif src == "cv":
         # civitai modelId fileId subfolder [local_name]
-        if len(parts) < 5:
-            print(f"[dl] Skipping Civitai line (need: civitai modelId fileId local_name subfolder): {raw!r}", file=sys.stderr)
+        if len(parts) < 6:
+            print(f"[dl] Skipping Civitai line (need: cv name local_name local_subfolder modelId fileId): {raw!r}", file=sys.stderr)
             ok = False
             continue
-
-        model_id   = parts[1]
-        file_id    = parts[2]
-        local_name = parts[3]
-        subfolder  = parts[4]
+            
+        name_null  = parts[1]
+        local_name = parts[2]
+        subfolder  = parts[3]
+        model_id   = parts[4]
+        file_id    = parts[5]          
 
         url = f"https://civitai.red/api/download/models/{model_id}?fileId={file_id}"
         api_key = os.environ.get("CIVITAI_API_KEY")
