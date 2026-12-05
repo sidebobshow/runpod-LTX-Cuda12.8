@@ -2,16 +2,14 @@
 set -euo pipefail
 
 # download-assets.sh
-#
+
 # Usage: download-assets.sh /path/to/list.txt [/opt/runpod-slim/ComfyUI/models]
-# Exits cleanly (0) if list file is missing, empty, or contains only comments/blank lines.
 # Supports per-line sources:
-#
 # Hugging Face:
 #   hf  owner/repo  "path/in/repo/file.safetensors"  subfolder  ["local_name(optional)"]
 # Civitai:
 #   civitai  modelId  fileId  subfolder  ["local_name(optional)"]
-#
+
 # Notes:
 # - HF auth uses HF_TOKEN if set (works for gated/private models).
 # - Civitai auth uses CIVITAI_API_KEY if set, sent as Authorization: Bearer ...
@@ -129,4 +127,78 @@ def iter_entries(path):
             try:
                 parts = shlex.split(line)
             except ValueError:
-                print(f"[dl] Skipping unparsable line: {raw!r}", file=sys
+                print(f"[dl] Skipping unparsable line: {raw!r}", file=sys.stderr)
+                continue
+            yield parts, raw
+
+ok = True
+os.makedirs(models_root, exist_ok=True)
+
+for parts, raw in iter_entries(list_file):
+    if not parts:
+        continue
+
+    src = parts[0].lower()
+    seen += 1
+
+    if src == "hf":
+        if len(parts) < 4:
+            print(f"[dl] Skipping HF line (need: hf repo path subfolder [name]): {raw!r}", file=sys.stderr)
+            ok = False
+            continue
+
+        repo_id = parts[1]
+        repo_path = parts[2]
+        subfolder = parts[3]
+        local_name = parts[4] if len(parts) >= 5 else os.path.basename(repo_path)
+
+        url = f"https://huggingface.co/{repo_id}/resolve/main/{quote(repo_path)}"
+        hf_token = os.environ.get("HF_TOKEN")
+        headers = ["-H", f"Authorization: Bearer {hf_token}"] if hf_token else []
+        tag = f"hf {repo_id}:{repo_path}"
+
+    elif src == "civitai":
+        # civitai modelId fileId subfolder [local_name]
+        if len(parts) < 4:
+            print(f"[dl] Skipping Civitai line (need: civitai modelId fileId subfolder [name]): {raw!r}", file=sys.stderr)
+            ok = False
+            continue
+
+        model_id = parts[1]
+        file_id  = parts[2]
+        subfolder = parts[3]
+        local_name = parts[4] if len(parts) >= 5 else f"{model_id}_{file_id}"
+
+        url = f"https://civitai.red/api/download/models/{model_id}?fileId={file_id}"
+        api_key = os.environ.get("CIVITAI_API_KEY")
+        headers = ["-H", f"Authorization: Bearer {api_key}"] if api_key else []
+        tag = f"civitai model={model_id} file={file_id}"
+
+    else:
+        print(f"[dl] Skipping line with unknown source '{src}': {raw!r}", file=sys.stderr)
+        ok = False
+        continue
+
+    target_dir = os.path.join(models_root, subfolder)
+    os.makedirs(target_dir, exist_ok=True)
+    out_path = os.path.join(target_dir, local_name)
+
+    if os.path.exists(out_path):
+        print(f"[dl] Exists, skipping: {out_path}")
+        continue
+
+    if not curl_download(url, headers, out_path, tag):
+        ok = False
+
+if seen == 0:
+    print("[dl] No usable entries (file may be comments-only).")
+    raise SystemExit(0)
+
+print("[dl] Done.")
+raise SystemExit(0 if ok else 1)
+PY
+then
+  echo "###### Download Successful #######"
+else
+  echo "###### Download Complete - Errors identified ######"
+fi
