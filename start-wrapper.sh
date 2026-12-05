@@ -2,56 +2,27 @@
 set -Eeuo pipefail
 
 ###############################################################################
-# 1) Sync scripts/*.sh from GitHub to /usr/local/bin (FAIL-FAST, debuggable)
+# 1) Sync scripts/*.sh from GitHub to /usr/local/bin (FAIL-FAST)
 ###############################################################################
 echo "[boot] Syncing scripts/*.sh from GitHub -> /usr/local/bin"
 
-curl -sSL -H 'User-Agent: runpod-startup' \
-  -w "\n__HTTP_CODE__=%{http_code}\n" \
+curl --retry 5 --retry-delay 2 --retry-connrefused --max-time 20 -fsSL \
+  -H 'User-Agent: runpod-startup' \
   "https://api.github.com/repos/sidebobshow/runpod-LTX-Cuda12.8/contents/scripts?ref=main" \
-| python3 - <<'PY' \
+| python3 -c 'import sys,json; data=json.load(sys.stdin);
+urls=[i["download_url"] for i in data if i.get("type")=="file" and i.get("name","").endswith(".sh") and i.get("download_url")];
+assert urls, "no .sh download_url entries found";
+print("\n".join(urls))' \
 | while read -r url; do
-import sys, json, re
+    name="$(basename "$url")"
+    echo "[boot] script: $name"
+    curl --retry 5 --retry-delay 2 --retry-connrefused --max-time 60 -fSL \
+      "$url" -o "/usr/local/bin/$name.tmp"
+    mv -f "/usr/local/bin/$name.tmp" "/usr/local/bin/$name"
+    chmod +x "/usr/local/bin/$name"
+  done
 
-data = sys.stdin.read()
-
-m = re.search(r"\n__HTTP_CODE__=(\d+)\n$", data)
-code = int(m.group(1)) if m else 0
-body = re.sub(r"\n__HTTP_CODE__=\d+\n$", "", data)
-
-if code != 200:
-    print(f"[boot] ERROR: GitHub API HTTP {code}", file=sys.stderr)
-    print("[boot] Response head:", body[:300].replace("\n","\\n"), file=sys.stderr)
-    raise SystemExit(22)
-
-try:
-    j = json.loads(body)
-except Exception as e:
-    print(f"[boot] ERROR: GitHub API response not JSON: {e}", file=sys.stderr)
-    print("[boot] Response head:", body[:300].replace("\n","\\n"), file=sys.stderr)
-    raise SystemExit(22)
-
-urls = [
-    i.get("download_url") for i in j
-    if i.get("type") == "file"
-    and str(i.get("name","")).endswith(".sh")
-    and i.get("download_url")
-]
-
-if not urls:
-    print("[boot] ERROR: No .sh files found in repo scripts/ folder", file=sys.stderr)
-    raise SystemExit(22)
-
-for u in urls:
-    print(u)
-PY
-  name="$(basename "$url")"
-  echo "[boot] script: $name"
-  curl -fsSL "$url" -o "/usr/local/bin/$name.tmp"
-  mv -f "/usr/local/bin/$name.tmp" "/usr/local/bin/$name"
-  chmod +x "/usr/local/bin/$name"
-done
-
+command -v download-assets.sh >/dev/null || { echo "[boot] ERROR: download-assets.sh missing after sync" >&2; exit 22; }
 echo "[boot] Script sync OK"
 
 ###############################################################################
