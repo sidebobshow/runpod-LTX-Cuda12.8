@@ -72,13 +72,16 @@ def head_content_length(url, headers):
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         return None
+
+    cl = None
     for line in r.stdout.splitlines():
         if line.lower().startswith("content-length:"):
             try:
-                return int(line.split(":", 1)[1].strip())
+                cl = int(line.split(":", 1)[1].strip())
             except ValueError:
-                return None
-    return None
+                pass
+    return cl
+
 
 def curl_download(url, headers, dest_path, tag):
     global last_speed_bps
