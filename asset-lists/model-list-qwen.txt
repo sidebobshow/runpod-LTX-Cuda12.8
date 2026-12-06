@@ -1,7 +1,7 @@
 # Hugging Face = hf, Civitai.red = cv
-# hf repo_id                                   local_name                                      subfolder           path_in_repo
-# cv name                                      local_name                                      subfolder           modelId fileId
-cv Qwen-Image-2.1-Uncensored-Omni-Quantized    qwen-image21-step90000-Q6_K.gguf                diffusion_models    3448331 3352479
-#hf sidebobshow/qwen-image-2.1                 qwen-image-2.1-Q8_0.gguf                        diffusion_models    qwen-image-2.1-Q8_0.gguf
+# hf repo_id                                   local_name                                      subfolder           path_in_repo                                notes
+# cv name                                      local_name                                      subfolder           modelId fileId                              notes
+#hf sidebobshow/qwen-image-2.1                  qwen-image-2.1-Q8_0.gguf                        diffusion_models    qwen-image-2.1-Q8_0.gguf
+hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen-image-2.1-turbo-Q6_K.gguf                  diffusion_models    qwen-image-2.1-turbo-Q6_K.gguf              CFG 1 Steps 8
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen3vl_8b_bf16.safetensors                     text_encoders       text_encoders/qwen3vl_8b_bf16.safetensors
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen_image_2.1_vae_bf16.safetensors             vae                 vae/qwen_image_2.1_vae_bf16.safetensors
