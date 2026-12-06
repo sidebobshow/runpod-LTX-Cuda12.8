@@ -17,7 +17,12 @@ set -euo pipefail
 # - Downloads to .part then atomic rename.
 # - Skips files that already exist.
 
-LIST_FILE="${1:-/workspace/runpod-slim/model-list.txt}"
+
+ASSET_LISTS_DIR="/workspace/runpod-slim/asset-lists"
+
+LIST_NAME="${1:?missing list filename (e.g. model-list-optional.txt)}"
+LIST_FILE="${ASSET_LISTS_DIR}/${LIST_NAME}"
+
 MODELS_ROOT="${2:-/opt/runpod-slim/ComfyUI/models}"
 
 if [[ ! -f "$LIST_FILE" ]]; then
