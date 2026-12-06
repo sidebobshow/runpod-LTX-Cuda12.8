@@ -28,33 +28,26 @@ echo "[boot] Script sync OK"
 ###############################################################################
 # 2) Fetch model lists (FAIL-FAST, prints the exact URL being fetched)
 ###############################################################################
-mkdir -p /workspace/runpod-slim
+mkdir -p /workspace/runpod-slim/asset-lists
 
-if [[ -z "${MODEL_LIST_URL:-}" ]]; then
-  echo "[boot] ERROR: MODEL_LIST_URL is empty/unset" >&2
-  exit 22
-fi
-echo "[boot] Fetching model list:"
-echo "[boot]   MODEL_LIST_URL=$MODEL_LIST_URL"
-echo "[boot]   -> /workspace/runpod-slim/model-list.txt"
-curl -fSL "$MODEL_LIST_URL" -o /workspace/runpod-slim/model-list.txt
-echo "[boot] Model list fetched OK ($(wc -l < /workspace/runpod-slim/model-list.txt) lines)"
+# Get list names from template env vars
+model_list_file="$MODEL_LIST_NAME"
+lora_list_file="$LORA_LIST_NAME"
 
-if [[ -z "${LORA_LIST_URL:-}" ]]; then
-  echo "[boot] ERROR: LORA_LIST_URL is empty/unset" >&2
-  exit 22
-fi
-echo "[boot] Fetching lora list:"
-echo "[boot]   LORA_LIST_URL=$LORA_LIST_URL"
-echo "[boot]   -> /workspace/runpod-slim/lora-list.txt"
-curl -fSL "$LORA_LIST_URL" -o /workspace/runpod-slim/lora-list.txt
-echo "[boot] Lora list fetched OK ($(wc -l < /workspace/runpod-slim/lora-list.txt) lines)"
+# Download template lists
+/usr/local/bin/download-asset-list.sh "$model_list_file"
+/usr/local/bin/download-asset-list.sh "$lora_list_file"
+
+# Download optional lists
+/usr/local/bin/download-asset-list.sh "model-list-optional.txt"
+/usr/local/bin/download-asset-list.sh "lora-list-optional.txt"
+
 
 ###############################################################################
 # 3) Download assets
 ###############################################################################
-/usr/local/bin/download-assets.sh /workspace/runpod-slim/model-list.txt
-/usr/local/bin/download-assets.sh /workspace/runpod-slim/lora-list.txt &
+/usr/local/bin/download-assets.sh model-list.txt
+/usr/local/bin/download-assets.sh lora-list.txt &
 
 ###############################################################################
 # 4) Optional background helpers
