@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ASSET_LISTS_DIR="/opt/runpod-slim/asset-lists"
+ASSET_LISTS_DIR="/opt/runpod-slim/ComfyUI/asset-lists"
 OPTIONAL_MODEL_LIST="${ASSET_LISTS_DIR}/model-list-optional.txt"
 OPTIONAL_LORA_LIST="${ASSET_LISTS_DIR}/lora-list-optional.txt"
 
