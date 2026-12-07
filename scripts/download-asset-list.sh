@@ -2,7 +2,7 @@
 set -euo pipefail
 
 BASE_URL="https://raw.githubusercontent.com/sidebobshow/runpod-LTX-Cuda12.8/main/asset-lists"
-OUT_DIR="/opt/runpod-slim/asset-lists"
+OUT_DIR="/opt/runpod-slim/ComfyUI/asset-lists"
 
 LIST_NAME="${1:-}"
 [[ -n "$LIST_NAME" ]] || { echo "[boot] ERROR: missing list filename argument (e.g. model-list-qwen.txt)" >&2; exit 22; }
