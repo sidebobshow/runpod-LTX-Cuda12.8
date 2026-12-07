@@ -3,7 +3,7 @@ set -euo pipefail
 
 # download-assets.sh
 
-# Usage: download-assets.sh /path/to/list.txt [/opt/runpod-slim/ComfyUI/models]
+# Usage: download-assets.sh list_name.txt 
 # Supports per-line sources:
 # Hugging Face:
 #   hf  owner/repo  local_name local_subfolder  path_in_repo
@@ -18,12 +18,12 @@ set -euo pipefail
 # - Skips files that already exist.
 
 
-ASSET_LISTS_DIR="/opt/runpod-slim/asset-lists"
+ASSET_LISTS_DIR="/opt/runpod-slim/ComfyUI/asset-lists"
 
 LIST_NAME="${1:?missing list filename (e.g. model-list-optional.txt)}"
 LIST_FILE="${ASSET_LISTS_DIR}/${LIST_NAME}"
 
-MODELS_ROOT="${2:-/opt/runpod-slim/ComfyUI/models}"
+MODELS_ROOT="/opt/runpod-slim/ComfyUI/models"
 
 if [[ ! -f "$LIST_FILE" ]]; then
   echo "[dl] List file not found: $LIST_FILE (nothing to download, exiting)"
