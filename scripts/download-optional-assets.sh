@@ -1,7 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ASSET_LISTS_DIR="/opt/runpod-slim/ComfyUI/asset-lists"
+# download-optional-assets.sh
+#
+# Non-interactive:
+#   download-optional-assets.sh <list-filename> [/opt/runpod-slim/ComfyUI/models]
+#     -> reads /opt/runpod-slim/asset-lists/<list-filename>
+#
+# Interactive (no args):
+#   download-optional-assets.sh
+#     -> menu from:
+#          /opt/runpod-slim/asset-lists/model-list-optional.txt
+#          /opt/runpod-slim/asset-lists/lora-list-optional.txt
+#        and downloads the selected single item
+#
+# Line formats (same as your download-assets.sh):
+# HF:
+#   hf  owner/repo  local_name  local_subfolder  path_in_repo
+# CV:
+#   cv  name        local_name  local_subfolder  modelId  fileId
+#
+# Fixes vs prior version:
+# - Interactive prompt reads from /dev/tty (prevents EOFError even if stdin is odd)
+# - Menu displays "repo/name :: local_name"
+
+ASSET_LISTS_DIR="/opt/runpod-slim/asset-lists"
 OPTIONAL_MODEL_LIST="${ASSET_LISTS_DIR}/model-list-optional.txt"
 OPTIONAL_LORA_LIST="${ASSET_LISTS_DIR}/lora-list-optional.txt"
 
@@ -120,8 +143,8 @@ def parse_list_file(path):
 
 def entry_to_job(parts):
     """
-    Returns (local_name, subfolder, url, headers, tag) or None if invalid.
-    Expected formats:
+    Returns (display, local_name, subfolder, url, headers, tag) or None.
+    Formats:
       hf repo_id local_name subfolder repo_path
       cv name local_name subfolder modelId fileId
     """
@@ -137,18 +160,19 @@ def entry_to_job(parts):
         token = os.environ.get("HF_TOKEN")
         headers = ["-H", f"Authorization: Bearer {token}"] if token else []
         tag = f"hf {repo_id}:{repo_path}"
-        return local_name, subfolder, url, headers, tag
+        display = f"{repo_id} :: {local_name}"
+        return display, local_name, subfolder, url, headers, tag
 
     if src == "cv":
         if len(parts) < 6:
             return None
-        # name is parts[1] but unused
-        local_name, subfolder, model_id, file_id = parts[2], parts[3], parts[4], parts[5]
+        name, local_name, subfolder, model_id, file_id = parts[1], parts[2], parts[3], parts[4], parts[5]
         url = f"https://civitai.red/api/download/models/{model_id}?fileId={file_id}"
         key = os.environ.get("CIVITAI_API_KEY")
         headers = ["-H", f"Authorization: Bearer {key}"] if key else []
         tag = f"civitai model={model_id} file={file_id}"
-        return local_name, subfolder, url, headers, tag
+        display = f"{name} :: {local_name}"
+        return display, local_name, subfolder, url, headers, tag
 
     return None
 
@@ -158,7 +182,7 @@ def download_entry(parts):
         print(f"[dl] Skipping invalid entry: {parts!r}", file=sys.stderr)
         return False
 
-    local_name, subfolder, url, headers, tag = job
+    _display, local_name, subfolder, url, headers, tag = job
     out_dir = os.path.join(models_root, subfolder)
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, local_name)
@@ -193,18 +217,21 @@ for parts, _raw in items:
     job = entry_to_job(parts)
     if job is None:
         continue
-    local_name = job[0]
-    menu.append(parts)
+    menu.append((job[0], parts))  # (display, parts)
 
 if not menu:
     print("[dl] No optional items found (missing/empty optional list files).")
     raise SystemExit(0)
 
 print("Choose an item to download:")
-for idx, parts in enumerate(menu, start=1):
-    print(f"  {idx:3d}) {parts[2]}")  # local_name is parts[2] for both hf/cv
+for idx, (display, _parts) in enumerate(menu, start=1):
+    print(f"  {idx:3d}) {display}")
 
-choice = input("Enter number: ").strip()
+# Read selection from /dev/tty to avoid EOF issues
+print("Enter number: ", end="", flush=True)
+with open("/dev/tty", "r") as t:
+    choice = t.readline().strip()
+
 if not choice.isdigit():
     print("[dl] Invalid selection.", file=sys.stderr)
     raise SystemExit(2)
@@ -214,7 +241,7 @@ if n < 1 or n > len(menu):
     print("[dl] Selection out of range.", file=sys.stderr)
     raise SystemExit(2)
 
-ok = download_entry(menu[n-1])
+ok = download_entry(menu[n-1][1])
 print("[dl] Done.")
 raise SystemExit(0 if ok else 1)
 PY
