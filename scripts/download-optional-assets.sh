@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# download-assets-optional.sh
+# download-optional-assets.sh
 #
 # Non-interactive:
-#   download-assets-optional.sh model-list-qwen.txt [/opt/runpod-slim/ComfyUI/models]
+#   download-optional-assets.sh model-list-qwen.txt [/opt/runpod-slim/ComfyUI/models]
 #     -> reads /workspace/runpod-slim/asset-lists/model-list-qwen.txt
 #
 # Interactive (no args):
-#   download-assets-optional.sh
+#   download-optional-assets.sh
 #     -> menu from:
 #          /workspace/runpod-slim/asset-lists/model-list-optional.txt
 #          /workspace/runpod-slim/asset-lists/lora-list-optional.txt
