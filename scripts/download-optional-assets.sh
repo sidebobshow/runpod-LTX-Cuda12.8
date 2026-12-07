@@ -20,7 +20,7 @@ set -euo pipefail
 # CV:
 #   cv  name        local_name  local_subfolder  modelId  fileId
 
-ASSET_LISTS_DIR="/workspace/runpod-slim/asset-lists"
+ASSET_LISTS_DIR="/opt/runpod-slim/asset-lists"
 OPTIONAL_MODEL_LIST="${ASSET_LISTS_DIR}/model-list-optional.txt"
 OPTIONAL_LORA_LIST="${ASSET_LISTS_DIR}/lora-list-optional.txt"
 
