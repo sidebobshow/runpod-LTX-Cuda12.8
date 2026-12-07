@@ -6,3 +6,5 @@ hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen-image-2.1-turbo-Q6_K.gguf   
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen-image-2.1-turbo-Q6_K.gguf                  diffusion_models    qwen-image-2.1-turbo-Q6_K.gguf
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen-image-2.1-turbo-Q8_0.gguf                  diffusion_models    qwen-image-2.1-turbo-Q8_0.gguf 
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized    qwen3vl_8b_int8.safetensors                     text_encoders       qwen3vl_8b_int8_convrot.safetensors
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8   LTXV23_UC_v1.4_Q6_K.gguf                        diffusion_models    split/diffusion_models/ltxv23_uncensored_v1.4_Q6_K.gguf
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8   LTXV23_UC_v1.4_Q8_0.gguf
