@@ -18,7 +18,7 @@ set -euo pipefail
 # - Skips files that already exist.
 
 
-ASSET_LISTS_DIR="/workspace/runpod-slim/asset-lists"
+ASSET_LISTS_DIR="/opt/runpod-slim/asset-lists"
 
 LIST_NAME="${1:?missing list filename (e.g. model-list-optional.txt)}"
 LIST_FILE="${ASSET_LISTS_DIR}/${LIST_NAME}"
