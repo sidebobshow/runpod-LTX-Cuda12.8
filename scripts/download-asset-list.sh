@@ -16,5 +16,5 @@ echo "[boot] Fetching asset list:"
 echo "[boot]   URL=$URL"
 echo "[boot]   -> $OUT"
 
-curl -fSL "$URL" -o "$OUT"
+curl -fsSL "$URL" -o "$OUT"
 echo "[boot] Asset list fetched OK ($(wc -l < "$OUT") lines)"
