@@ -57,7 +57,7 @@ lora_list_file="$LORA_LIST_NAME"
 # 4) Optional background helpers
 ###############################################################################
 /usr/local/bin/pod-mem-log.sh &
-/usr/local/bin/auto-stop-mtime.sh &
+/usr/local/bin/auto-stop-idle.sh &
 
 ###############################################################################
 # 5) Hand off to the original Runpod ComfyUI startup
