@@ -1,8 +1,9 @@
 # Hugging Face = hf, Civitai.red = cv
 # hf repo_id                         local_name                               subfolder  path_in_repo
 # cv name                            local_name                               subfolder  modelId fileId
-hf   cdkkkk/setup                    Qwen21_vagina,safetensors                loras      qwen21/vagina_qwen21_v2_000002750.safetensors                       
-hf   cdkkkk/setup                    Qwen21_femaledVaginus.safetensors        loras      qwen21/qwen2_1-femaledVaginus-nsfw-v1_3-fine_L22-31.safetensors     
-hf   ravmanxx/mixturesofloras        Qwen21_NSFW_TheseAlpacas.safetensors     loras      Qwen_2.1_NSFW_TheseAlpacas_V2.safetensors                           
-hf   HuggingbaseHuggingbase/FlixTest Qwen21_fullbody.safetensors              loras      Qwen_PullBack_S_Edit/models/loras/qwen21_fullbody.safetensors       
-hf   Sentinel7/qwen-image            Qwen21_flat_chest.safetensors            loras      "954678/2140745/Flat Chest (Qwen).safetensors"   
+
+  hf cdkkkk/setup                    Qwen21_vagina,safetensors                loras      qwen21/vagina_qwen21_v2_000002750.safetensors                       
+  hf cdkkkk/setup                    Qwen21_femaledVaginus.safetensors        loras      qwen21/qwen2_1-femaledVaginus-nsfw-v1_3-fine_L22-31.safetensors     
+  hf ravmanxx/mixturesofloras        Qwen21_NSFW_TheseAlpacas.safetensors     loras      Qwen_2.1_NSFW_TheseAlpacas_V2.safetensors                           
+  hf HuggingbaseHuggingbase/FlixTest Qwen21_fullbody.safetensors              loras      Qwen_PullBack_S_Edit/models/loras/qwen21_fullbody.safetensors       
+  hf Sentinel7/qwen-image            Qwen21_flat_chest.safetensors            loras      "954678/2140745/Flat Chest (Qwen).safetensors"   
