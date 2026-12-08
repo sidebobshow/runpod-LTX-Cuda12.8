@@ -5,7 +5,7 @@ hf sidebobshow/qwen-image-2.1                              qwen-image-2.1-Q8_0.g
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized                qwen-image-2.1-turbo-Q4_K_M.gguf         diffusion_models    qwen-image-2.1-turbo-Q4_K_M.gguf
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized                qwen-image-2.1-turbo-Q6_K.gguf           diffusion_models    qwen-image-2.1-turbo-Q6_K.gguf
 hf abenzerps/Qwen-Image-2.1-Turbo-Quantized                qwen-image-2.1-turbo-Q8_0.gguf           diffusion_models    qwen-image-2.1-turbo-Q8_0.gguf 
-hf abenzerps/Qwen-Image-2.1-Turbo-Quantized                qwen3vl_8b_int8.safetensors              text_encoders       qwen3vl_8b_int8_convrot.safetensors
+hf abenzerps/Qwen-Image-2.1-Turbo-Quantized                qwen3vl_8b_int8.safetensors              text_encoders       text_encoders/qwen3vl_8b_int8_convrot.safetensors
 hf NidAll/Qwen3VL-8B-Abliterated-INT8-ConvRot              qwen3vl_8b_ablit_int8.safetensors        text_encoders       qwen3vl_8b_abliterated_int8_convrot.safetensors
 hf mradermacher/Qwen3-VL-8B-Instruct-abliterated-v2.0-GGUF Qwen3-VL-8B-Instr-ablit-v2.0.Q4_K_M.gguf text_encoders       Qwen3-VL-8B-Instruct-abliterated-v2.0.Q4_K_M.gguf
 hf mradermacher/Qwen3-VL-8B-Instruct-abliterated-v2.0-GGUF Qwen3-VL-8B-Instr-ablit-v2.0.Q6_K.gguf   text_encoders       Qwen3-VL-8B-Instruct-abliterated-v2.0.Q6_K.gguf
