@@ -1,7 +1,9 @@
 # Hugging Face = hf, Civitai.red = cv
-# hf repo_id                                   local_name                            subfolder         path_in_repo                                notes
-# cv name                                      local_name                            subfolder         modelId fileId                              notes
+# hf repo_id                                   local_name                          subfolder           path_in_repo                       notes
+# cv name                                      local_name                          subfolder           modelId fileId                     notes
+
 # hf sidebobshow/qwen-image-2.1                qwen-image-2.1-Q8_0.gguf            diffusion_models    qwen-image-2.1-Q8_0.gguf           7.6GB
+# hf abenzerps/Qwen-Image-2.1-Turbo-Quantized  qwen-image-2.1-turbo-Q8_0.gguf      diffusion_models    qwen-image-2.1-turbo-Q8_0.gguf     7.7GB
 # hf abenzerps/Qwen-Image-2.1-Turbo-Quantized  qwen-image-2.1-turbo-Q6_K.gguf      diffusion_models    qwen-image-2.1-turbo-Q6_K.gguf     6.3GB
   hf abenzerps/Qwen-Image-2.1-Turbo-Quantized  qwen-image-2.1-turbo-Q4_K_M.gguf    diffusion_models    qwen-image-2.1-turbo-Q4_K_M.gguf   4.2GB
 
