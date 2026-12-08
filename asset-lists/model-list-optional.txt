@@ -17,6 +17,6 @@ hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               LTXV23_UC_v1.4_Q4_K_M
 hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               LTXV23_UC_v1.4_Q6_K.gguf                 diffusion_models    split/diffusion_models/ltxv23_uncensored_v1.4_Q6_K.gguf
 hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               LTXV23_UC_v1.4_Q8_0.gguf                 diffusion_models    split/diffusion_models/ltxv23_uncensored_v1.4_Q8_0.gguf
 
-hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q4_k_m.gguf         text_encoders       gemma-3-12b-it-abliterated.q4_k_m.gguf
-hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q6_k.gguf           text_encoders       gemma-3-12b-it-abliterated.q6_k.gguf
-hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q8_0.gguf           text_encoders       gemma-3-12b-it-abliterated.q8_0.gguf
+hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q4_k_m.gguf         text_encoders       gemma-3-12b-it-abliterated.q4_k_m.gguf   7.3GB
+hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q6_k.gguf           text_encoders       gemma-3-12b-it-abliterated.q6_k.gguf     9.7GB
+hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q8_0.gguf           text_encoders       gemma-3-12b-it-abliterated.q8_0.gguf     12.5GB
