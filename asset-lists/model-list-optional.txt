@@ -21,3 +21,7 @@ hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               gemma-3-12b-it-UC-Q4_
 hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q4_k_m.gguf         text_encoders       gemma-3-12b-it-abliterated.q4_k_m.gguf   7.3GB
 hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q6_k.gguf           text_encoders       gemma-3-12b-it-abliterated.q6_k.gguf     9.7GB
 hf mlabonne/gemma-3-12b-it-abliterated-GGUF                gemma-3-12b-it-ablit.q8_0.gguf           text_encoders       gemma-3-12b-it-abliterated.q8_0.gguf     12.5GB
+
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               ltxv23_UC_v1.4_proj.safetensors          text_encoders       split/text_encoders/ltxv23_uncensored_v1.4_projections.safetensors 2.3GB
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               ltxv23_UC_v1.4_audio_vae.safetensors     vae                 split/vae/ltxv23_uncensored_v1.4_audio_vae.safetensors
+hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               ltxv23_UC_v1.4_video_vae.safetensors     vae                 split/vae/ltxv23_uncensored_v1.4_video_vae.safetensors
