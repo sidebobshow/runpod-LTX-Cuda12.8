@@ -13,6 +13,8 @@ hf mradermacher/Qwen3-VL-8B-Instruct-abliterated-v2.0-GGUF Qwen3-VL-8B-Instr-abl
 hf mradermacher/Qwen3-VL-8B-Instruct-abliterated-v2.0-GGUF Qwen3-VL-8B-Instr-ablit-v2.0.Q6_K.gguf   text_encoders       Qwen3-VL-8B-Instruct-abliterated-v2.0.Q6_K.gguf
 hf mradermacher/Qwen3-VL-8B-Instruct-abliterated-v2.0-GGUF Qwen3-VL-8B-Instr-ablit-v2.0.Q8_0.gguf   text_encoders       Qwen3-VL-8B-Instruct-abliterated-v2.0.Q8_0.gguf
 
+hf abenzerps/Qwen-Image-2.1-Turbo-Quantized                qwen_image_2.1_vae_bf16.safetensors      vae                 vae/qwen_image_2.1_vae_bf16.safetensors
+
 hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               LTXV23_UC_v1.4_Q4_K_M.gguf               diffusion_models    split/diffusion_models/ltxv23_uncensored_v1.4_Q4_K_M.gguf
 hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               LTXV23_UC_v1.4_Q6_K.gguf                 diffusion_models    split/diffusion_models/ltxv23_uncensored_v1.4_Q6_K.gguf
 hf ChrisColeTech/LTX-2.3-uncensored-v1.4-FP8               LTXV23_UC_v1.4_Q8_0.gguf                 diffusion_models    split/diffusion_models/ltxv23_uncensored_v1.4_Q8_0.gguf
