@@ -12,6 +12,6 @@
   hf Sentinel7/ltxv                  LTX23_Orgasm.safetensors                 loras      "2176039/2775805/LTX-2.3 - Orgasm.safetensors"                         
 # hf Sentinel7/ltxv                  LTX23_Penile_Praxis_V4.safetensors       loras      2332473/2772932/Penile_Praxis_V4.safetensors                        
 # hf Sentinel7/ltxv                  LTX23_Reasoning_V3.safetensors           loras      2497207/2848299/LTX2.3_reasoning_I2V_V3.safetensors                 
-# hf Sentinel7/ltxv                  LTX23_better_motion.safetensors          loras      2344781/2778953/LTX2.3-NSFWMOTION_00750.safetensors                 
-# hf Sentinel7/ltxv                  LTX23_multi_concept_v2.safetensors       loras      2527064/2943299/ltx23_nsfw_helper_multi_concept_lora_v2.safetensors   
+# hf Sentinel7/ltxv                  LTX23_better_motion_NSFW.safetensors     loras      2344781/2778953/LTX2.3-NSFWMOTION_00750.safetensors                 
+# hf Sentinel7/ltxv                  LTX23_NSFW_multi_concept_v2.safetensors  loras      2527064/2943299/ltx23_nsfw_helper_multi_concept_lora_v2.safetensors   
 
