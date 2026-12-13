@@ -14,7 +14,7 @@ cd "$CUSTOM_NODES_DIR"
 git clone --depth 1 https://github.com/ChrisColeTech/ComfyUI-GGUF-Loader
 
 # BFS needed for face ID
-git clone --depth 1 https://github.com/alisson-anjos/ComfyUI-BFSNodes bfsnodes
+# git clone --depth 1 https://github.com/alisson-anjos/ComfyUI-BFSNodes bfsnodes
 
 # ComfyUI-CustomVideoSave / [ Called confusingly Video Combine (Custom Path)]
 # Saves video, fnl images, prompt, workflow json. No video combine 
