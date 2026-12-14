@@ -17,7 +17,7 @@ print("\n".join(urls))' \
 | while read -r url; do
     name="$(basename "$url")"
     echo "[boot] list: $name"
-    curl --retry 5 --retry-delay 2 --retry-connrefused --max-time 60 -fSL \
+    curl --retry 5 --retry-delay 2 --retry-connrefused --max-time 60 -fsSL \
       "$url" -o "${OUT_DIR}/${name}.tmp"
     mv -f "${OUT_DIR}/${name}.tmp" "${OUT_DIR}/${name}"
   done
