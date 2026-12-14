@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# download-assets.sh
+# download-assets.sh (HF-only via huggingface_hub + hf_xet when available; no progress spam)
 #
 # Usage:
 #   download-assets.sh <list-filename> [/opt/runpod-slim/ComfyUI/models]
@@ -9,14 +9,15 @@ set -euo pipefail
 # Looks for lists in:
 #   /opt/runpod-slim/asset-lists/<list-filename>
 #
-# List format (your current format):
+# List format:
 #   hf  owner/repo  local_name  local_subfolder  path_in_repo
 #
 # Behavior:
 # - Skips blank lines and lines starting with #
-# - Downloads to <dest>.part then atomic rename
+# - Downloads via hf_hub_download (uses HF_TOKEN if set)
+# - Writes to <dest>.part then atomic rename
 # - Skips if destination file already exists
-# - Logs only start + done/error per file (no periodic progress output)
+# - Logs only start + done/error per file
 
 ASSET_LISTS_DIR="/opt/runpod-slim/asset-lists"
 
@@ -41,19 +42,14 @@ echo "[dl] Using list: $LIST_FILE"
 echo "[dl] Models root: $MODELS_ROOT"
 
 python3 - "$LIST_FILE" "$MODELS_ROOT" <<'PY'
-import sys, os, shlex, subprocess, time
-
-from urllib.parse import quote
+import sys, os, shlex, shutil, time
+from huggingface_hub import hf_hub_download
 
 list_file = sys.argv[1]
 models_root = sys.argv[2]
 
 seen = 0
 ok = True
-
-def run(cmd):
-    # capture output so curl progress bars don't spam (we use --silent anyway)
-    return subprocess.run(cmd, capture_output=True, text=True)
 
 def iter_entries(path):
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
@@ -103,52 +99,38 @@ for parts, raw in iter_entries(list_file):
         print(f"[dl] Exists, skipping: {out_path}")
         continue
 
-    url = f"https://huggingface.co/{repo_id}/resolve/main/{quote(repo_path)}"
     tag = f"hf {repo_id}:{repo_path}"
-
     print(f"[dl] {tag} -> {out_path}")
 
     tmp_path = out_path + ".part"
     t0 = time.time()
 
-    hf_token = os.environ.get("HF_TOKEN")
-    headers = ["-H", f"Authorization: Bearer {hf_token}"] if hf_token else []
-
-    cmd = ["curl", "-fL", "-C", "-", "--silent", "--show-error",
-           "--write-out", " done_http=%{http_code} bytes=%{size_download} time=%{time_total}s speed=%{speed_download}B/s\n",
-           "-o", tmp_path] + headers + [url]
-
-    r = run(cmd)
-
-    # curl writes the --write-out line to stdout; errors to stderr
-    if r.stdout.strip():
-        print(r.stdout, end="")
-    if r.stderr.strip():
-        print(r.stderr, end="", file=sys.stderr)
-
-    if r.returncode != 0:
+    try:
+        # Downloads to HF cache; uses HF_TOKEN from env automatically if needed.
+        cached_path = hf_hub_download(repo_id=repo_id, filename=repo_path)
+    except Exception as e:
         ok = False
-        print(f"[dl] ERROR: {tag}: curl exit={r.returncode}", file=sys.stderr)
-        try:
-            os.remove(tmp_path)
-        except FileNotFoundError:
-            pass
+        print(f"[dl] ERROR: hf_hub_download failed for {tag}: {e}", file=sys.stderr)
         continue
 
     try:
+        # Copy from cache to destination .part then atomic rename
+        shutil.copyfile(cached_path, tmp_path)
         os.replace(tmp_path, out_path)
     except Exception as e:
         ok = False
-        print(f"[dl] ERROR: rename failed {tmp_path} -> {out_path}: {e}", file=sys.stderr)
+        print(f"[dl] ERROR: failed to place file for {tag}: {e}", file=sys.stderr)
         try:
-            os.remove(tmp_path)
-        except FileNotFoundError:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
+        except Exception:
             pass
         continue
 
     dt = max(0.001, time.time() - t0)
     size = os.path.getsize(out_path)
-    print(f"[dl] saved: {out_path} ({size} bytes) wall_time={dt:.3f}s")
+    speed = int(size / dt)
+    print(f"[dl] done bytes={size} wall_time={dt:.3f}s speed={speed}B/s")
 
 if seen == 0:
     print("[dl] No usable entries (file may be comments-only).")
