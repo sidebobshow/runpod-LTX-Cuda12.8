@@ -3,38 +3,25 @@ set -Eeuo pipefail
 
 echo "[boot] start-scripts.sh begin"
 
-###############################################################################
-# 1) Fetch model lists (FAIL-FAST, prints the exact URL being fetched)
-###############################################################################
 mkdir -p /workspace/runpod-slim/asset-lists
 
-# Get list names from template env vars
-: "${MODEL_LIST_NAME:?MODEL_LIST_NAME is not set (e.g. model-list-qwen.txt)}"
-: "${LORA_LIST_NAME:?LORA_LIST_NAME is not set (e.g. lora-list-qwen.txt)}"
+################# Download all asset-lists ##############
+download-asset-lists.sh 
 
-model_list_file="$MODEL_LIST_NAME"
-lora_list_file="$LORA_LIST_NAME"
+################# Download models ###################
+# If either list name is missing/blank, skip model downloads for fast boot
+if [[ -z "${MODEL_LIST_NAME:-}" || -z "${LORA_LIST_NAME:-}" ]]; then
+  echo "[boot] MODEL_LIST_NAME/LORA_LIST_NAME not set -> skipping model/lora downloads"
+else
+  echo "[boot] Using lists: MODEL_LIST_NAME=$MODEL_LIST_NAME LORA_LIST_NAME=$LORA_LIST_NAME"
 
+  download-assets.sh "$MODEL_LIST_NAME"
+  download-assets.sh "$LORA_LIST_NAME" &
+fi
 
-# Download template lists
-/usr/local/bin/download-asset-list.sh "$model_list_file"
-/usr/local/bin/download-asset-list.sh "$lora_list_file"
+############## Additional background helpers #############
+pod-mem-log.sh &
+auto-stop-idle.sh &
 
-# Download optional lists
-/usr/local/bin/download-asset-list.sh "model-list-optional.txt"
-/usr/local/bin/download-asset-list.sh "lora-list-optional.txt"
+echo "[boot] startup-scripts done"
 
-
-###############################################################################
-# 2) Download assets
-###############################################################################
-/usr/local/bin/download-assets.sh "$model_list_file"
-/usr/local/bin/download-assets.sh "$lora_list_file" &
-
-###############################################################################
-# 3) Optional background helpers
-###############################################################################
-/usr/local/bin/pod-mem-log.sh &
-/usr/local/bin/auto-stop-idle.sh &
-
-echo "[boot] start-scripts.sh done"
