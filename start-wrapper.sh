@@ -22,44 +22,11 @@ print("\n".join(urls))' \
     chmod +x "/usr/local/bin/$name"
   done
 
-command -v download-assets.sh >/dev/null || { echo "[boot] ERROR: download-assets.sh missing after sync" >&2; exit 22; }
-echo "[boot] Script sync OK"
+# Check startup-scripts.sh downloaded and run
+command -v startup-scripts.sh >/dev/null || { echo "[boot] ERROR: startup-scripts.sh missing" >&2; exit 22; }
+startup-scripts.sh
 
 ###############################################################################
-# 2) Fetch model lists (FAIL-FAST, prints the exact URL being fetched)
-###############################################################################
-mkdir -p /workspace/runpod-slim/asset-lists
-
-# Get list names from template env vars
-: "${MODEL_LIST_NAME:?MODEL_LIST_NAME is not set (e.g. model-list-qwen.txt)}"
-: "${LORA_LIST_NAME:?LORA_LIST_NAME is not set (e.g. lora-list-qwen.txt)}"
-
-model_list_file="$MODEL_LIST_NAME"
-lora_list_file="$LORA_LIST_NAME"
-
-
-# Download template lists
-/usr/local/bin/download-asset-list.sh "$model_list_file"
-/usr/local/bin/download-asset-list.sh "$lora_list_file"
-
-# Download optional lists
-/usr/local/bin/download-asset-list.sh "model-list-optional.txt"
-/usr/local/bin/download-asset-list.sh "lora-list-optional.txt"
-
-
-###############################################################################
-# 3) Download assets
-###############################################################################
-/usr/local/bin/download-assets.sh "$model_list_file"
-/usr/local/bin/download-assets.sh "$lora_list_file" &
-
-###############################################################################
-# 4) Optional background helpers
-###############################################################################
-/usr/local/bin/pod-mem-log.sh &
-/usr/local/bin/auto-stop-idle.sh &
-
-###############################################################################
-# 5) Hand off to the original Runpod ComfyUI startup
+# 2) Hand off to the original Runpod ComfyUI startup
 ###############################################################################
 exec /start.sh.base "$@"
