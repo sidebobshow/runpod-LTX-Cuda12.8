@@ -23,17 +23,21 @@ RUN sed -i \
 RUN sed -i '/--exclude="\/custom_nodes"/d' /start.sh.base
 RUN sed -i '/--exclude="\/extra_model_paths\.yaml"/d' /start.sh.base
 
-# Make Jupyter open in output dir
+# Make Jupyter open in runpod-slim dir and create new output folder
 RUN mkdir -p /opt/runpod-slim/output
+#RUN sed -i \
+#  's|^[[:space:]]*--ServerApp\.root_dir=/workspace[[:space:]]*\\|        --ServerApp.root_dir=/opt/runpod-slim \\|' \
+#  /start.sh.base
 RUN sed -i \
-  's|^[[:space:]]*--ServerApp\.root_dir=/workspace[[:space:]]*\\|        --ServerApp.root_dir=/opt/runpod-slim/output \\|' \
+  's|--ServerApp\.root_dir=/workspace|--ServerApp.root_dir=/opt/runpod-slim|g' \
   /start.sh.base
+
 RUN sed -i \
   '/FileContentsManager\.preferred_dir/d' \
   /start.sh.base
 
 # Link to workspace saved folder in output folder
-RUN ln -s /workspace/saved /opt/runpod-slim/output
+RUN ln -s /workspace/saved /opt/runpod-slim/output/saved
 
 # Fix default workflow?
 # RUN rm -f /opt/comfyui-baked/default_workflow.json
