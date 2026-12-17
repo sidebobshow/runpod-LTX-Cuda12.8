@@ -20,8 +20,7 @@ else
 fi
 
 ############## Additional background helpers #############
-mkdir -p /workspace/runpod-slim/output/.temp
-
+output-to-saved.sh &
 pod-mem-log.sh &
 auto-stop-idle.sh &
 
