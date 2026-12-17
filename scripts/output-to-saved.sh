@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SRC="/opt/runpod-slim/output/.to_saved"
+SRC="/opt/runpod-slim/output/.move_to_saved"
 DST="/workspace/saved"
 
 mkdir -p "$SRC" "$DST"
