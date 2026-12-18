@@ -13,7 +13,7 @@ while true; do
     -print0 2>/dev/null \
   | while IFS= read -r -d '' f; do
       base="$(basename "$f")"
-      cp -f "$f" "$DST/$base.part" && mv -f "$DST/$base.part" "$DST/$base" && rm -f "$f" \
+      cp -f "$f" "$DST/$base.part" && mv -f "$DST/$base.part" "$DST/$base" \
         || echo "[mover] failed: $f" >&2
     done
 
