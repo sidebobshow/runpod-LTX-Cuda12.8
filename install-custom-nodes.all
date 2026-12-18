@@ -54,7 +54,7 @@ git clone --depth 1 https://github.com/Brekel/ComfyUI-Brekel
 # git clone --depth 1 https://github.com/laurigates/comfyui-gallery-loader
 
 # LTX IC-lora
-https://github.com/Lightricks/ComfyUI-LTXVideo.git
+git clone --depth 1 https://github.com/Lightricks/ComfyUI-LTXVideo.git
 
 ########## Dependencies ##########
 
