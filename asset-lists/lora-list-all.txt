@@ -14,3 +14,5 @@
   hf Sentinel7/ltxv                  LTX23_better_motion_NSFW.safetensors     loras      2344781/2778953/LTX2.3-NSFWMOTION_00750.safetensors                 
   hf Sentinel7/ltxv                  LTX23_NSFW_multi_concept_v2.safetensors  loras      2527064/2943299/ltx23_nsfw_helper_multi_concept_lora_v2.safetensors   
 
+  hf Lightricks/LTX-2.3-22b-IC-LoRA-Union-Control LTX23_IC_Union_Control.safetensors loras               ltx-2.3-22b-ic-lora-union-control-ref0.5.safetensors 
+  hf Comfy-Org/Depth-Anything-3                   depth_anything_3_base.safetensors  geometry_estimation geometry_estimation/depth_anything_3_base.safetensors
