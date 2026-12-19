@@ -4,7 +4,7 @@ set -euo pipefail
 # download-assets.sh (HF-only via huggingface_hub + hf_xet when available; no progress spam)
 #
 # Usage:
-#   download-assets.sh <list-filename> [/opt/runpod-slim/ComfyUI/models]
+#   download-assets.sh <list-filename>
 #
 # Looks for lists in:
 #   /opt/runpod-slim/asset-lists/<list-filename>
@@ -20,11 +20,20 @@ set -euo pipefail
 # - Logs only start + done/error per file
 
 ASSET_LISTS_DIR="/opt/runpod-slim/asset-lists"
+MODELS_ROOT="/opt/runpod-slim/ComfyUI/models"
 
-LIST_NAME="${1:?missing list filename (e.g. model-list-qwen.txt)}"
+LIST_NAME="${1:-}"
+
+if [[ -z "$LIST_NAME" ]]; then
+  echo "[dl] No list filename provided."
+  echo "[dl] Available lists in $ASSET_LISTS_DIR:"
+  ls -1 "$ASSET_LISTS_DIR" 2>/dev/null | sed 's/^/  - /' || echo "  (none found)"
+  echo
+  echo "Usage: download-assets.sh <list-filename>"
+  exit 0
+fi
+
 LIST_FILE="${ASSET_LISTS_DIR}/${LIST_NAME}"
-
-MODELS_ROOT="${2:-/opt/runpod-slim/ComfyUI/models}"
 
 if [[ ! -f "$LIST_FILE" ]]; then
   echo "[dl] List file not found: $LIST_FILE (nothing to download, exiting)"
@@ -139,3 +148,4 @@ if seen == 0:
 print("[dl] Done.")
 raise SystemExit(0 if ok else 1)
 PY
+
