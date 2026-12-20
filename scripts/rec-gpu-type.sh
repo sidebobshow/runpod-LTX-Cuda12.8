@@ -7,7 +7,7 @@ set -euo pipefail
 #
 # If no NVIDIA GPU is present, writes "CPU".
 
-OUT="/opt/runpod-slim/output/data/gpu-type.txt"
+OUT="/opt/runpod-slim/output/.gpu-type.txt"
 mkdir -p "$(dirname "$OUT")"
 
 if ! command -v nvidia-smi >/dev/null 2>&1; then
