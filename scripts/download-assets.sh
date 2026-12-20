@@ -18,9 +18,25 @@ set -euo pipefail
 # - Writes to <dest>.part then atomic rename
 # - Skips if destination file already exists
 # - Logs only start + done/error per file
+# - Sends one ntfy notification when the list completes (success/fail), includes list name
 
 ASSET_LISTS_DIR="/opt/runpod-slim/asset-lists"
 MODELS_ROOT="/opt/runpod-slim/ComfyUI/models"
+
+# ntfy settings
+NTFY_TOPIC="${NTFY_TOPIC:-runpodservertimer}"
+
+ts() { date -u "+%Y-%m-%d %H:%M:%SZ"; }
+
+ntfy_post() {
+  # Best effort; never fail the script if ntfy fails
+  local msg="${1:-}"
+  command -v curl >/dev/null 2>&1 || { echo "[dl] ntfy: curl not found; skipping"; return 0; }
+  curl -fsS -m 5 -d "$msg" "https://ntfy.sh/${NTFY_TOPIC}" >/dev/null 2>&1 || {
+    echo "[dl] ntfy: send failed (continuing)"
+    return 0
+  }
+}
 
 LIST_NAME="${1:-}"
 
@@ -50,6 +66,7 @@ mkdir -p "$MODELS_ROOT"
 echo "[dl] Using list: $LIST_FILE"
 echo "[dl] Models root: $MODELS_ROOT"
 
+set +e
 python3 - "$LIST_FILE" "$MODELS_ROOT" <<'PY'
 import sys, os, shlex, shutil, time
 from huggingface_hub import hf_hub_download
@@ -148,4 +165,13 @@ if seen == 0:
 print("[dl] Done.")
 raise SystemExit(0 if ok else 1)
 PY
+rc=$?
+set -e
 
+if [[ $rc -eq 0 ]]; then
+  ntfy_post "[$(ts)] download-assets.sh: completed list '${LIST_NAME}' successfully."
+else
+  ntfy_post "[$(ts)] download-assets.sh: FAILED list '${LIST_NAME}' (exit ${rc}). Check logs."
+fi
+
+exit "$rc"
