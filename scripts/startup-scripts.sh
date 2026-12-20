@@ -20,6 +20,7 @@ else
 fi
 
 ############## Additional background helpers #############
+rec-gpu-type.sh
 output-to-saved.sh &
 pod-mem-log.sh &
 auto-stop-idle.sh &
