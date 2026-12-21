@@ -20,8 +20,14 @@ else
 fi
 
 ############## Additional background helpers #############
+
+echo "# ComfyUI additional arguments file - overwritten by /usr/local/bin/startup-scripts.sh" > /workspace/runpod-slim/comfyui_args.txt
+echo "--user-directory /workspace/user" >> /workspace/runpod-slim/comfyui_args.txt
+echo "--output-directory /opt/runpod-slim/output" >> /workspace/runpod-slim/comfyui_args.txt
+echo "--verbose INFO /tmp/comfyui.log" >> /workspace/runpod-slim/comfyui_args.txt
+
 rec-gpu-type.sh
-output-to-saved.sh &
+#output-to-saved.sh &
 pod-mem-log.sh &
 auto-stop-idle.sh &
 
