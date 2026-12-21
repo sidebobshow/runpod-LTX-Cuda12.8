@@ -33,7 +33,7 @@ RUN sed -i '/--exclude="\/extra_model_paths\.yaml"/d' /start.sh.base
 #  /start.sh.base
 
 # Link to workspace saved folder in output folder
-RUN ln -s /workspace/saved /opt/runpod-slim/output/saved
+#RUN ln -s /workspace/saved /opt/runpod-slim/output/saved
 
 # Fix default workflow?
 # RUN rm -f /opt/comfyui-baked/default_workflow.json
