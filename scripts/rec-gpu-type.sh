@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OUT="/workspace/runpod-slim/output/data/gpu-type.txt"
+OUT="/workspace/runpod-slim/output/gpu-type.txt"
 mkdir -p "$(dirname "$OUT")"
 
 if ! command -v nvidia-smi >/dev/null 2>&1; then
