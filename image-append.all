@@ -50,12 +50,6 @@ RUN printf '\n# Disable ls colors\nunalias ls 2>/dev/null || true\nalias ls="ls 
 # Add model paths for global volume
 COPY extra_model_paths.yaml /opt/comfyui-baked/extra_model_paths.yaml
 
-######## Other Paths #########
-# Default comfyui checks /workflow/runpod-slim/comfyui_args.txt
-# --user-directory /workspace/user
-# --output-directory /workspace/output
-# --input-directory /workspace/output/input
-
 ######## Custom Nodes #########
 
 # Build-time install of custom nodes via script
