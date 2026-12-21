@@ -27,9 +27,9 @@ echo "--output-directory /workspace/runpod-slim/output" >> /workspace/runpod-sli
 echo "--verbose INFO /tmp/comfyui.log" >> /workspace/runpod-slim/comfyui_args.txt
 
 rec-gpu-type.sh
-#output-to-saved.sh &
 pod-mem-log.sh &
 auto-stop-idle.sh &
+post-nfty.sh &
 
 echo "[boot] startup-scripts done"
 
