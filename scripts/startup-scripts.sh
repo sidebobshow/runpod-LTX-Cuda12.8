@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+curl -fsS -m 5 -d "[start.sh] Container loaded. Loading main models" https://ntfy.sh/runpodservertimer >/dev/null 2>&1 || true
+
 echo "[boot] start-scripts.sh begin"
 
 mkdir -p /workspace/runpod-slim/asset-lists
