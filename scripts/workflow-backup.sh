@@ -71,7 +71,9 @@ log "starting backup: src=$SRC_DIR dest=$DEST_DIR repo=$REPO_URL branch=$BRANCH"
 if [[ ! -d "$DEST_DIR/.git" ]]; then
   log "cloning repo (first run)"
   rm -rf "$DEST_DIR"
-  git clone --branch "$BRANCH" "$REPO_URL" "$DEST_DIR" >>"$LOG_FILE" 2>&1 \
+  #git clone --branch "$BRANCH" "$REPO_URL" "$DEST_DIR" >>"$LOG_FILE" 2>&1 \
+  git clone "$REPO_URL" "$DEST_DIR" >>"$LOG_FILE" 2>&1 \
+
     || fail "git clone failed (auth/repo/branch?)"
 fi
 
