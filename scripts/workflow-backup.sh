@@ -19,8 +19,8 @@ set -euo pipefail
 REPO_URL="https://github.com/sidebobshow/workflows-backup.git"
 BRANCH="main"
 
-SRC_DIR="/workspace/runpod-slim/user/default/workflows"
-DEST_DIR="/workspace/runpod-slim/workflows-backup"   # local clone lives here
+SRC_DIR="/workspace/user/default/workflows"
+DEST_DIR="/workspace/workflows-backup"   # local clone lives here
 
 NTFY_TOPIC="${NTFY_TOPIC:-runpodservertimer}"
 LOG_FILE="/workspace/runpod-slim/logs/workflows-autopush.log"
