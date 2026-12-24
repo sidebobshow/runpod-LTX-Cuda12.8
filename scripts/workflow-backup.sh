@@ -16,7 +16,7 @@ set -euo pipefail
 #   NTFY_TOPIC (default: runpodservertimer)  - for failure notifications only
 
 # ---- config ----
-REPO_URL="https://github.com/sidebobshow/workflows-backup.git"
+REPO_URL="https://github.com/sidebobshow/workflows-backup"
 BRANCH="main"
 
 SRC_DIR="/workspace/user/default/workflows"
