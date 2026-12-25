@@ -6,19 +6,32 @@ set -euo pipefail
 # Stops the CURRENT pod after AUTO_STOP_TIMEOUT minutes of no writes to /tmp/comfyui.log.
 # Logs milestones + heartbeats to /workspace/logs/auto-stop.log.
 #
+# Runtime override file (persistent):
+#   /workspace/runpod-slim/output/.auto-stop-mins.txt
+#
+# Boot behavior (IMPORTANT):
+# - Because the output folder is on persistent storage, we intentionally OVERWRITE
+#   the timeout file at boot with AUTO_STOP_TIMEOUT (env var) so each new pod/session
+#   starts with the Deploy-form value.
+#
+# While running:
+# - Each loop re-reads the timeout file so you can change it live from ComfyUI by
+#   writing a new integer (minutes) to .auto-stop-mins.txt.
+#
 # Notifications (ntfy):
 # - 5 minutes remaining
 # - 1 minute remaining
 # - when stop is triggered
 #
-# Notes:
-# - Requires RUNPOD_POD_ID and RUNPOD_AUTO_STOP_API_KEY env vars (as before).
-# - Attempts to use pod metadata env vars if present (RUNPOD_POD_TYPE, etc.)
-# - If ntfy isn't available, it logs a warning and continues.
+# Before stopping:
+# - archives /tmp/comfyui.log to /workspace/logs/ with timestamped name + snapshot
 
-AUTO_STOP_TIMEOUT="${AUTO_STOP_TIMEOUT:-20}"  # minutes
-CHECK_EVERY_SECS="${CHECK_EVERY_SECS:-60}"
+AUTO_STOP_TIMEOUT="${AUTO_STOP_TIMEOUT:-20}"  # minutes (boot default)
+CHECK_EVERY_SECS="${CHECK_EVERY_SECS:-10}"    # you requested 10s default
 LOG="${LOG:-/tmp/comfyui.log}"
+
+# runtime override file (you requested output folder so ComfyUI nodes can edit it)
+TIMEOUT_FILE="${TIMEOUT_FILE:-/workspace/runpod-slim/output/.auto-stop-mins.txt}"
 
 LOG_DIR="/workspace/logs"
 LOG_FILE="${LOG_DIR}/auto-stop.log"
@@ -26,23 +39,15 @@ LOG_FILE="${LOG_DIR}/auto-stop.log"
 : "${RUNPOD_POD_ID:?RUNPOD_POD_ID is not set}"
 : "${RUNPOD_AUTO_STOP_API_KEY:?RUNPOD_AUTO_STOP_API_KEY is not set}"
 
+NTFY_TOPIC="${NTFY_TOPIC:-runpodservertimer}"
+
 mkdir -p "$LOG_DIR"
+mkdir -p "$(dirname "$TIMEOUT_FILE")" || true
 
 ts() { date -u "+%Y-%m-%d %H:%M:%SZ"; }
 ts_file() { date -u "+%Y%m%d-%H%M%SZ"; }
 
-log() {
-  echo "[$(ts)] $*" | tee -a "$LOG_FILE"
-}
-
-idle_secs=$(( AUTO_STOP_TIMEOUT * 60 ))
-
-# Notification flags for the current idle spell
-n5_logged=0
-n1_logged=0
-stop_notified=0
-
-ntfy_topic="runpodservertimer"
+log() { echo "[$(ts)] $*" | tee -a "$LOG_FILE"; }
 
 have_cmd() { command -v "$1" >/dev/null 2>&1; }
 
@@ -53,18 +58,54 @@ ntfy_post() {
     log "ntfy: curl not found; cannot notify"
     return 0
   fi
-  # ntfy.sh accepts POST body; topic is the path.
-  curl -fsS -m 5 -d "$msg" "https://ntfy.sh/${ntfy_topic}" >/dev/null 2>&1 || {
+  curl -fsS -m 5 -d "$msg" "https://ntfy.sh/${NTFY_TOPIC}" >/dev/null 2>&1 || {
     log "ntfy: failed to send notification (continuing)"
     return 0
   }
 }
 
+# ---- timeout refresh (runtime override) ----
+current_timeout_mins=""   # cached effective timeout
+idle_secs=0               # cached effective timeout in seconds
+
+sanitize_mins() {
+  # prints sanitized integer minutes, or empty if invalid
+  local v="$1"
+  v="$(echo "$v" | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+  [[ "$v" =~ ^[0-9]+$ ]] || { echo ""; return 0; }
+
+  local n="$v"
+  (( n < 1 )) && n=1
+  (( n > 720 )) && n=720  # 12h max; adjust if you want
+  echo "$n"
+}
+
+refresh_timeout() {
+  # Effective timeout comes from TIMEOUT_FILE if valid; else falls back to AUTO_STOP_TIMEOUT (boot default).
+  local mins_raw=""
+
+  if [[ -f "$TIMEOUT_FILE" ]]; then
+    mins_raw="$(head -n 1 "$TIMEOUT_FILE" 2>/dev/null || true)"
+    mins_raw="$(sanitize_mins "$mins_raw")"
+  fi
+
+  if [[ -z "$mins_raw" ]]; then
+    mins_raw="$(sanitize_mins "$AUTO_STOP_TIMEOUT")"
+  fi
+
+  [[ -z "$mins_raw" ]] && mins_raw="20"
+
+  if [[ "$mins_raw" != "$current_timeout_mins" ]]; then
+    current_timeout_mins="$mins_raw"
+    idle_secs=$(( current_timeout_mins * 60 ))
+    log "timeout update: idle=${current_timeout_mins}m file=${TIMEOUT_FILE}"
+  fi
+}
+
+# ---- snapshot + archive ----
 write_snapshot() {
-  # Write a snapshot block to stdout (caller appends to a file)
   echo "---- snapshot $(ts) ----"
   echo "pod_id=${RUNPOD_POD_ID}"
-  echo "pod_type=${RUNPOD_POD_TYPE:-unknown}"
   echo "host=$(hostname || true)"
   echo "uptime=$(uptime || true)"
   echo
@@ -88,8 +129,6 @@ write_snapshot() {
 }
 
 archive_comfyui_log_once() {
-  # Copy the watched log to /workspace/logs with a timestamped name + snapshot appended.
-  # Best effort; never fail the stop sequence if copy fails.
   local src="$LOG"
   if [[ ! -s "$src" ]]; then
     log "archive: ${src} missing/empty; skipping archive"
@@ -113,7 +152,6 @@ archive_comfyui_log_once() {
 }
 
 stop_once() {
-  # Send stop request and log HTTP code + short body excerpt
   local resp code body
   resp="$(curl -sS -w "\n__HTTP_CODE__=%{http_code}\n" -X POST \
     -H "Authorization: Bearer $RUNPOD_AUTO_STOP_API_KEY" \
@@ -130,13 +168,27 @@ stop_once() {
   fi
 }
 
-log "auto-stop started: idle=${AUTO_STOP_TIMEOUT}m check_every=${CHECK_EVERY_SECS}s watching=${LOG} log_file=${LOG_FILE} pod=${RUNPOD_POD_ID}"
+# ---- boot: override persistent timeout file from env var ----
+# This is intentional: every new pod/session starts from the Deploy-form value.
+echo "$(sanitize_mins "$AUTO_STOP_TIMEOUT" || true)" > "$TIMEOUT_FILE" 2>/dev/null || true
+log "boot: wrote timeout file from env: AUTO_STOP_TIMEOUT=${AUTO_STOP_TIMEOUT} -> ${TIMEOUT_FILE}"
 
-# When we cross the threshold, we enter "stopping mode" and keep trying.
+# flags for a single idle spell
+n5_logged=0
+n1_logged=0
+stop_notified=0
+
 stopping=0
 stop_minutes=0
 
+refresh_timeout
+
+log "auto-stop started: check_every=${CHECK_EVERY_SECS}s watching=${LOG} pod=${RUNPOD_POD_ID}"
+
 while true; do
+  # refresh timeout first so runtime edits apply quickly
+  refresh_timeout
+
   # If log missing or empty, do NOT stop the pod.
   if [[ ! -s "$LOG" ]]; then
     log "waiting: ${LOG} missing/empty (will not stop)"
@@ -150,7 +202,7 @@ while true; do
   remaining=$(( idle_secs - idle_for ))
   (( remaining < 0 )) && remaining=0
 
-  # If activity happened, reset notification flags and stopping mode.
+  # If activity happened, reset flags and stopping mode.
   if (( idle_for < 60 )); then
     n5_logged=0
     n1_logged=0
@@ -162,31 +214,30 @@ while true; do
     fi
   fi
 
-  # Notify at 5 minutes remaining (once per idle spell)
+  # notify at ~5 minutes remaining
   if (( remaining <= 300 && remaining > 60 && n5_logged == 0 )); then
     log "notify: autostop in ~5 minutes (remaining=${remaining}s)"
-    ntfy_post "Runpod pod ${RUNPOD_POD_ID}: auto-stop in ~5 minutes (idle timeout ${AUTO_STOP_TIMEOUT}m)."
+    ntfy_post "auto-stop in ~5 minutes (idle timeout ${current_timeout_mins}m)"
     n5_logged=1
   fi
 
-  # Notify at 1 minute remaining
+  # notify at ~1 minute remaining
   if (( remaining <= 60 && remaining > 0 && n1_logged == 0 )); then
     log "notify: autostop in ~1 minute (remaining=${remaining}s)"
-    ntfy_post "Runpod pod ${RUNPOD_POD_ID}: auto-stop in ~1 minute."
+    ntfy_post "auto-stop in ~1 minute"
     n1_logged=1
   fi
 
-  # Heartbeat (always, once per minute)
-  log "heartbeat: idle_for=${idle_for}s remaining=${remaining}s stopping=${stopping}"
+  # heartbeat
+  log "heartbeat: idle_for=${idle_for}s remaining=${remaining}s stopping=${stopping} timeout=${current_timeout_mins}m"
 
-  # Threshold reached: start stopping mode
+  # threshold reached: start stopping mode
   if (( idle_for >= idle_secs )); then
     if (( stopping == 0 )); then
-      log "threshold reached: entering stopping mode (will attempt STOP every minute)"
+      log "threshold reached: entering stopping mode (will attempt STOP every ${CHECK_EVERY_SECS}s)"
 
-      # One-time "stop triggered" notification + archive
       if (( stop_notified == 0 )); then
-        ntfy_post "Runpod pod ${RUNPOD_POD_ID}: idle timeout reached; stopping now."
+        ntfy_post "idle timeout reached; stopping now"
         stop_notified=1
       fi
 
@@ -197,12 +248,12 @@ while true; do
     fi
   fi
 
-  # If in stopping mode: attempt stop once per loop (once per minute)
   if (( stopping == 1 )); then
+    # stop_minutes counts loop iterations; with 10s checks this is not literal minutes.
     stop_minutes=$((stop_minutes+1))
-    log "post-threshold: minute=${stop_minutes} attempting STOP..."
+    log "post-threshold: tick=${stop_minutes} attempting STOP..."
     stop_once
-    log "post-threshold: minute=${stop_minutes} STOP sent; if pod stops, logging will end here."
+    log "post-threshold: tick=${stop_minutes} STOP sent; if pod stops, logging will end here."
   fi
 
   sleep "$CHECK_EVERY_SECS"
