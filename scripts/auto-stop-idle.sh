@@ -19,7 +19,7 @@ set -euo pipefail
 #   writing a new integer (minutes) to .auto-stop-mins.txt.
 #
 # Notifications (ntfy):
-# - 5 minutes remaining
+# - 2 minutes remaining
 # - 1 minute remaining
 # - when stop is triggered
 #
@@ -174,7 +174,7 @@ echo "$(sanitize_mins "$AUTO_STOP_TIMEOUT" || true)" > "$TIMEOUT_FILE" 2>/dev/nu
 log "boot: wrote timeout file from env: AUTO_STOP_TIMEOUT=${AUTO_STOP_TIMEOUT} -> ${TIMEOUT_FILE}"
 
 # flags for a single idle spell
-n5_logged=0
+n2_logged=0
 n1_logged=0
 stop_notified=0
 
@@ -204,7 +204,7 @@ while true; do
 
   # If activity happened, reset flags and stopping mode.
   if (( idle_for < 60 )); then
-    n5_logged=0
+    n2_logged=0
     n1_logged=0
     stop_notified=0
     if (( stopping == 1 )); then
