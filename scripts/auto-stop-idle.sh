@@ -214,11 +214,11 @@ while true; do
     fi
   fi
 
-  # notify at ~5 minutes remaining
-  if (( remaining <= 300 && remaining > 60 && n5_logged == 0 )); then
-    log "notify: autostop in ~5 minutes (remaining=${remaining}s)"
-    ntfy_post "auto-stop in ~5 minutes (idle timeout ${current_timeout_mins}m)"
-    n5_logged=1
+  # notify at ~2 minutes remaining
+  if (( remaining <= 120 && remaining > 60 && n2_logged == 0 )); then
+    log "notify: autostop in ~2 minutes (remaining=${remaining}s)"
+    ntfy_post "auto-stop in ~2 minutes (idle timeout ${current_timeout_mins}m)"
+    n2_logged=1
   fi
 
   # notify at ~1 minute remaining
