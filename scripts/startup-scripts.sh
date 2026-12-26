@@ -31,7 +31,8 @@ echo "--verbose INFO /tmp/comfyui.log" >> /workspace/runpod-slim/comfyui_args.tx
 rec-gpu-type.sh
 pod-mem-log.sh &
 auto-stop-idle.sh &
-comfy-nfty-logger.sh &
+comfy-log-nfty.sh &
+comfy-workflow-nfty.sh &
 
 echo "[boot] startup-scripts done"
 
