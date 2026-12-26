@@ -56,6 +56,9 @@ git clone --depth 1 https://github.com/Brekel/ComfyUI-Brekel
 # LTX IC-lora
 git clone --depth 1 https://github.com/Lightricks/ComfyUI-LTXVideo.git
 
+# Pause node
+git clone --depth 1 https://github.com/wywywywy/ComfyUI-pause
+
 ########## Dependencies ##########
 
 ### basic requirements
