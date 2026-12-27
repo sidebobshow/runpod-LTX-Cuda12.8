@@ -20,7 +20,7 @@ REPO_URL="https://github.com/sidebobshow/workflows-backup.git"
 BRANCH="main"
 
 SRC_DIR="/workspace/user/default/workflows"
-DEST_DIR="/workspace/workflows-backup"   # local clone lives here
+DEST_DIR="/opt/runpod-slim/workflows-backup" # clone locally first
 
 NTFY_TOPIC="${NTFY_TOPIC:-runpodservertimer}"
 LOG_FILE="/workspace/runpod-slim/logs/workflows-autopush.log"
