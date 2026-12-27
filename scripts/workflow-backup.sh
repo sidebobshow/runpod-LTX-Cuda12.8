@@ -73,7 +73,6 @@ if [[ ! -d "$DEST_DIR/.git" ]]; then
   rm -rf "$DEST_DIR"
   #git clone --branch "$BRANCH" "$REPO_URL" "$DEST_DIR" >>"$LOG_FILE" 2>&1 \
   git clone "$REPO_URL" "$DEST_DIR" >>"$LOG_FILE" 2>&1 \
-
     || fail "git clone failed (auth/repo/branch?)"
 fi
 
