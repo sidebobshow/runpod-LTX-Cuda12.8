@@ -33,6 +33,7 @@ pod-mem-log.sh &
 auto-stop-idle.sh &
 comfy-log-nfty.sh &
 comfy-workflow-nfty.sh &
+workflow-backup-auto.sh &
 
 echo "[boot] startup-scripts done"
 
