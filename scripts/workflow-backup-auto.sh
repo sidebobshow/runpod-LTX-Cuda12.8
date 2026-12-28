@@ -1,15 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-LOG="/workspace/runpod-slim/logs/workflow-backup-loop.log"
-mkdir -p "$(dirname "$LOG")"
-
 while true; do
-  {
-    echo "----- $(date -u '+%Y-%m-%d %H:%M:%SZ') loop tick -----"
-    /usr/local/bin/workflow-backup.sh
-    echo
-  } >>"$LOG" 2>&1
-
+  /usr/local/bin/workflow-backup.sh || echo "$(date -u) workflow-backup failed" >> /workspace/runpod-slim/logs/workflow-backup-loop.err
   sleep 300
 done
+
