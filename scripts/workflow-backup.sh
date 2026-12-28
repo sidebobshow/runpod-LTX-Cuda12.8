@@ -1,29 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# workflows-autopush.sh
+# workflow-backup.sh
 #
-# Runs once (e.g., from start.sh) and pushes all workflow JSONs to your private GitHub repo.
-# - Uses PAT from env var GITHUB_KEY (store it as a Runpod Secret).
-# - Clones the repo locally on first run (creates .git metadata).
-# - Copies *.json from your workflows folder into the repo root (no subfolder).
-# - Commits only if something changed.
-# - Sends an ntfy message ONLY on failure (optional but recommended).
+# Push all workflow JSONs to a private GitHub repo using a PAT in env var GITHUB_KEY.
+# Designed to be safe to run repeatedly (startup + timer).
 #
-# Expected env:
-#   GITHUB_KEY (required)  - fine-grained PAT with Contents: read/write to workflows-backup
-# Optional env:
-#   NTFY_TOPIC (default: runpodservertimer)  - for failure notifications only
+# Key behavior:
+# - clone into container disk (/opt/...) so git can chmod files (some /workspace mounts can't)
+# - copy-only: does NOT delete files in the repo if you delete locally
+# - commits only when changes exist
+# - never fails pod startup (on error, logs + optional ntfy, then exits 0)
 
 # ---- config ----
 REPO_URL="https://github.com/sidebobshow/workflows-backup.git"
 BRANCH="main"
 
 SRC_DIR="/workspace/user/default/workflows"
-DEST_DIR="/opt/runpod-slim/workflows-backup" # clone locally first
+DEST_DIR="/opt/runpod-slim/workflows-backup"
 
 NTFY_TOPIC="${NTFY_TOPIC:-runpodservertimer}"
 LOG_FILE="/workspace/runpod-slim/logs/workflows-autopush.log"
+LOCK_DIR="/tmp/workflow-backup.lock"
+
 mkdir -p "$(dirname "$LOG_FILE")"
 
 # ---- helpers ----
@@ -39,19 +38,24 @@ ntfy_fail() {
 fail() {
   local msg="$1"
   log "ERROR: $msg"
-  ntfy_fail "[workflows-autopush] ERROR: $msg"
-  exit 0  # never fail startup; just stop this backup attempt
+  ntfy_fail "[workflow-backup] ERROR: $msg"
+  exit 0
 }
+
+# ---- lock (prevents overlapping runs) ----
+if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+  log "lock: another workflow-backup.sh is already running; exiting"
+  exit 0
+fi
+trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 
 # ---- sanity checks ----
 : "${GITHUB_KEY:?GITHUB_KEY is not set (set it as a Runpod Secret env var)}"
-
 [[ -d "$SRC_DIR" ]] || fail "Source workflows dir not found: $SRC_DIR"
 
-# never prompt for credentials
 export GIT_TERMINAL_PROMPT=0
 
-# GIT_ASKPASS helper so token isn't embedded in the remote URL or echoed
+# Askpass so token isn't embedded in URL/printed
 ASKPASS="/tmp/git-askpass.$$"
 cat > "$ASKPASS" <<'EOF'
 #!/usr/bin/env bash
@@ -63,25 +67,27 @@ esac
 EOF
 chmod 700 "$ASKPASS"
 export GIT_ASKPASS="$ASKPASS"
-trap 'rm -f "$ASKPASS" 2>/dev/null || true' EXIT
+trap 'rm -f "$ASKPASS" 2>/dev/null || true; rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 
 log "starting backup: src=$SRC_DIR dest=$DEST_DIR repo=$REPO_URL branch=$BRANCH"
 
 # ---- clone if needed ----
 if [[ ! -d "$DEST_DIR/.git" ]]; then
-  log "cloning repo (first run)"
+  log "cloning repo (first run on this container disk)"
   rm -rf "$DEST_DIR"
-  #git clone --branch "$BRANCH" "$REPO_URL" "$DEST_DIR" >>"$LOG_FILE" 2>&1 \
   git clone "$REPO_URL" "$DEST_DIR" >>"$LOG_FILE" 2>&1 \
-    || fail "git clone failed (auth/repo/branch?)"
+    || fail "git clone failed; see $LOG_FILE"
 fi
 
 cd "$DEST_DIR"
 
 # ---- update local copy (best-effort) ----
-git pull origin "$BRANCH" >>"$LOG_FILE" 2>&1 || log "warn: git pull failed (continuing)"
+# This can fail on first run if remote branch doesn't exist yet, or transient network issues.
+if ! git pull origin "$BRANCH" >>"$LOG_FILE" 2>&1; then
+  log "note: git pull failed (often harmless on first run); continuing"
+fi
 
-# ---- copy workflows into repo root (copy-only; does NOT delete missing files) ----
+# ---- copy workflows into repo root (copy-only) ----
 shopt -s nullglob
 jsons=( "$SRC_DIR"/*.json )
 if (( ${#jsons[@]} == 0 )); then
