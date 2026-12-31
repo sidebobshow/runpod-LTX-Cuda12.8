@@ -7,5 +7,5 @@
 # hf ravmanxx/mixturesofloras        Qwen21_NSFW_TheseAlpacas.safetensors     loras      Qwen_2.1_NSFW_TheseAlpacas_V2.safetensors                           
   hf HuggingbaseHuggingbase/FlixTest Qwen21_fullbody.safetensors              loras      Qwen_PullBack_S_Edit/models/loras/qwen21_fullbody.safetensors       
 # hf Sentinel7/qwen-image            Qwen21_flat_chest.safetensors            loras      "954678/2140745/Flat Chest (Qwen).safetensors"
-  hf AgentAnon/qi2-1stuff            Qwen21_buttplug.safetensors              loras      buttplug_qi21_v1.safetensors
+  hf sidebobshow/qwen-image-2.1      Qwen21_buttplug.safetensors              loras      buttplug_qi21_v1.safetensors
   hf jacobtaylor00124/runup3         Qwen21_bondageAIO.safetensors            loras      QWEN21_BondageAIO.safetensors
