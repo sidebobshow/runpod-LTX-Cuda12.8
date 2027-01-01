@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# download-optional-assets.sh (HF-only via huggingface_hub + hf_xet when available; no progress spam)
+# comfy-get-assets-extra.sh (HF-only via huggingface_hub + hf_xet when available; no progress spam)
 #
 # Interactive-only:
-#   download-optional-assets.sh [models_root]
+#   comfy-get-assets-extra.sh.sh [models_root]
 #
 # Reads optional lists:
 #   /opt/runpod-slim/asset-lists/model-list-optional.txt
