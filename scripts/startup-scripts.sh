@@ -8,7 +8,7 @@ echo "[boot] start-scripts.sh begin"
 mkdir -p /workspace/runpod-slim/asset-lists
 
 ################# Download all asset-lists ##############
-download-asset-lists.sh 
+comfy-get-assets-lists.sh 
 
 ################# Download models ###################
 # If either list name is missing/blank, skip model downloads for fast boot
@@ -17,8 +17,8 @@ if [[ -z "${MODEL_LIST_NAME:-}" || -z "${LORA_LIST_NAME:-}" ]]; then
 else
   echo "[boot] Using lists: MODEL_LIST_NAME=$MODEL_LIST_NAME LORA_LIST_NAME=$LORA_LIST_NAME"
 
-  download-assets.sh "$MODEL_LIST_NAME"
-  download-assets.sh "$LORA_LIST_NAME" &
+  comfy-get-assets.sh "$MODEL_LIST_NAME"
+  comfy-get-assets.sh "$LORA_LIST_NAME" &
 fi
 
 ############## Additional background helpers #############
