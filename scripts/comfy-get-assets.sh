@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# download-assets.sh (HF-only via huggingface_hub + hf_xet when available; no progress spam)
+# comfy-get-assets.sh (HF-only via huggingface_hub + hf_xet when available; no progress spam)
 #
 # Usage:
-#   download-assets.sh <list-filename>
+#   comfy-get-assets.sh <list-filename>
 #
 # Looks for lists in:
 #   /opt/runpod-slim/asset-lists/<list-filename>
@@ -45,7 +45,7 @@ if [[ -z "$LIST_NAME" ]]; then
   echo "[dl] Available lists in $ASSET_LISTS_DIR:"
   ls -1 "$ASSET_LISTS_DIR" 2>/dev/null | sed 's/^/  - /' || echo "  (none found)"
   echo
-  echo "Usage: download-assets.sh <list-filename>"
+  echo "Usage: comfy-get-assets.sh <list-filename>"
   exit 0
 fi
 
@@ -169,9 +169,9 @@ rc=$?
 set -e
 
 if [[ $rc -eq 0 ]]; then
-  ntfy_post "[$(ts)] download-assets.sh: completed list '${LIST_NAME}' successfully."
+  ntfy_post "[$(ts)] comfy-get-assets.sh: completed list '${LIST_NAME}' successfully."
 else
-  ntfy_post "[$(ts)] download-assets.sh: FAILED list '${LIST_NAME}' (exit ${rc}). Check logs."
+  ntfy_post "[$(ts)] comfy-get-assets.sh: FAILED list '${LIST_NAME}' (exit ${rc}). Check logs."
 fi
 
 exit "$rc"
