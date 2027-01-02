@@ -1,30 +1,29 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# comfyui-ntfy-log-watcher-runmeta.sh
+# comfyui-log-ntfy.sh
 #
 # Sends ntfy for:
 # - boot/ready (rate-limited)
 # - errors (rate-limited)
 # - run completion: when "Prompt executed in X seconds" appears
-#   -> if /workspace/runpod-slim/output/.runmeta.txt exists and is non-empty:
-#        - read it
-#        - delete it
-#        - send ntfy: "<runmeta> | Seconds: X"
-#        - append to /workspace/logs/run-times.log:
+#   -> ONLY if RUNMETA_FILE exists and is non-empty:
+#        - atomically consumes it (mv to /tmp), so it can't be reused
+#        - sends ntfy: "<runmeta> | Seconds=X"
+#        - appends to OUT_LOG:
 #            <workflow>|<GPU>|<frames>|<seconds>|<additional>
 #     else:
 #        - NO ntfy (per your request)
-#        - append fallback line to /workspace/logs/run-times.log:
+#        - still appends a fallback line:
 #            unknown|<GPU>||<seconds>|
 #
 # Expected runmeta format (single line):
 #   Video-LTX-High-res | Frames=210 | Batch 4 of 7
 #
 # Notes:
-# - We do NOT use Brekel ETA lines anymore.
-# - We do NOT require timestamps or workflow names in /tmp/comfyui.log.
-# - We only notify on completion if .runmeta.txt exists.
+# - We do NOT use Brekel ETA lines.
+# - We do NOT require workflow name in /tmp/comfyui.log.
+# - We consume RUNMETA_FILE once per completion so you don't get stale repeats.
 
 NTFY_TOPIC="${NTFY_TOPIC:-runpodservertimer}"
 LOG_FILE="${LOG_FILE:-/tmp/comfyui.log}"
@@ -89,10 +88,8 @@ if command -v nvidia-smi >/dev/null 2>&1; then
   gpu_name="$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n 1 | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
 fi
 
-# Parse runmeta line into:
-# - workflow (before first '|')
-# - frames (from "Frames=...")
-# - additional (everything after the 2nd '|', joined back)
+# Parse runmeta line into TAB-separated fields:
+#   workflow \t frames \t additional
 parse_runmeta() {
   local s="$1"
 
@@ -107,10 +104,11 @@ parse_runmeta() {
 
   # Everything after the second '|' (if present) becomes "additional"
   # Example: "Workflow | Frames=210 | Batch 4 of 7" -> "Batch 4 of 7"
-  rest="$(echo "$s" | awk -F'|' 'NF>=3{ $1=""; $2=""; sub(/^[[:space:]]*\|[[:space:]]*\|[[:space:]]*/,""); print }' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+  rest="$(echo "$s" | awk -F'|' 'NF>=3{ $1=""; $2=""; sub(/^[[:space:]]*\|[[:space:]]*\|[[:space:]]*/,""); print }' \
+    | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
   additional="$rest"
 
-  echo "$workflow" "$frames" "$additional"
+  printf "%s\t%s\t%s\n" "$workflow" "$frames" "$additional"
 }
 
 # ensure log file exists so tail -F can follow it if created later
@@ -152,21 +150,17 @@ tail -n 0 -F "$LOG_FILE" | strip_ansi | while IFS= read -r line; do
       secs="$(echo "$line" | sed -En "s/.*Prompt executed in ([0-9]+(\.[0-9]+)?) seconds.*/\1/p")"
       [[ -z "$secs" ]] && secs="unknown"
 
-      if [[ -s "$RUNMETA_FILE" ]]; then
-        # Read + delete (consume semantics)
-        runmeta="$(head -n 1 "$RUNMETA_FILE" | tr -d '\r')"
-        rm -f "$RUNMETA_FILE" 2>/dev/null || true
+      # Consume runmeta atomically (prevents races / stale reuse)
+      tmp_meta="/tmp/runmeta.$$"
+      if mv -f "$RUNMETA_FILE" "$tmp_meta" 2>/dev/null; then
+        runmeta="$(head -n 1 "$tmp_meta" | tr -d '\r')"
+        rm -f "$tmp_meta" 2>/dev/null || true
 
-        # Parse runmeta -> workflow frames additional
-        read -r wf frames additional < <(parse_runmeta "$runmeta")
+        IFS=$'\t' read -r wf frames additional < <(parse_runmeta "$runmeta")
 
-        # NTFY message (only when file exists)
-        # Keep it short-ish but include your meta + seconds
         msg="${runmeta} | Seconds=${secs}"
         post "$(echo "$msg" | head -c 3000)"
 
-        # Append structured log
-        # workflow|GPU|frames|seconds|additional
         echo "${wf}|${gpu_name}|${frames}|${secs}|${additional}" >> "$OUT_LOG"
       else
         # No runmeta: no ntfy. Still log fallback.
