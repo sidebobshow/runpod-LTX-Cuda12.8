@@ -20,7 +20,7 @@ SRC_DIR="/workspace/user/default/workflows"
 DEST_DIR="/opt/runpod-slim/workflows-backup"
 
 NTFY_TOPIC="${NTFY_TOPIC:-runpodservertimer}"
-LOG_FILE="/workspace/runpod-slim/logs/workflows-autopush.log"
+LOG_FILE="/workspace/logs/workflows-autopush.log"
 LOCK_DIR="/tmp/workflow-backup.lock"
 
 mkdir -p "$(dirname "$LOG_FILE")"
